@@ -214,7 +214,7 @@ select.form-input { height: 40px; cursor: pointer; }
 
 /* ---------- 状态徽标 ---------- */
 .tag {
-  display: inline-flex; align-items: center;
+  display: inline-flex; align-items: center; white-space: nowrap;
   padding: 3px 10px; border-radius: 6px;
   font-size: 12px; font-weight: 500; line-height: 1.5;
 }
@@ -509,6 +509,29 @@ select.form-input { height: 40px; cursor: pointer; }
 
   /* 查看 / 详情弹窗字段 */
   .group-title { font-size: 13px; font-weight: 600; color: var(--text); padding: 12px 0 4px; margin-top: 4px; border-bottom: 1px solid var(--border-strong); }
+  /* ===== 短剧合作合同申请 ===== */
+  .list-bar { display: flex; justify-content: flex-start; padding: 0 0 14px; }
+  .apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .apply-grid .form-item { margin-bottom: 14px; }
+  .apply-full { grid-column: 1 / -1; }
+  .img-thumb { width: 150px; height: 96px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fafbfc; }
+  .img-thumb svg { width: 100%; height: 100%; display: block; }
+  .upload-row { display: flex; gap: 14px; }
+  .upload-box { width: 150px; height: 96px; border: 1px dashed var(--border-strong); border-radius: 6px; background: #fafbfc;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    color: var(--text-3); font-size: 12px; cursor: pointer; text-align: center; }
+  .upload-box:hover { border-color: var(--brand); color: var(--brand); }
+  .upload-box.has { border-style: solid; border-color: var(--border); color: var(--text-2); }
+  .upload-box .u-name { font-size: 12px; color: var(--text-2); max-width: 122px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upload-box .u-del { font-size: 12px; color: var(--brand); }
+  .drama-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+  .drama-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .drama-table { width: 100%; min-width: 848px; border-collapse: collapse; }
+  .drama-table th { background: #fafbfc; color: var(--text-3); font-weight: 500; font-size: 12px; padding: 9px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .drama-table td { padding: 9px 7px; font-size: 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  .drama-table tr:last-child td { border-bottom: none; }
+  .drama-table .d-ops { white-space: nowrap; }
+  .drama-table .d-ops .op-link { margin: 0 5px; font-size: 12px; }
   .desc-row { display: flex; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .desc-row:last-child { border-bottom: none; }
   .desc-label { width: 130px; color: var(--text-3); flex-shrink: 0; }
@@ -631,20 +654,166 @@ select.form-input { height: 40px; cursor: pointer; }
         </div>
       </div>
 
+      <div class="list-bar">
+        <button class="btn btn-primary" onclick="openApply()">短剧合作合同申请</button>
+      </div>
+
       <table class="table">
         <thead>
           <tr>
             <th style="width:260px">合同</th>
             <th style="width:220px">签约主体</th>
             <th style="width:130px">合同类型</th>
-            <th style="width:120px">状态</th>
+            <th style="width:140px">状态</th>
             <th style="width:170px">合同生成时间</th>
             <th style="width:170px">签约时间</th>
-            <th style="width:280px">操作</th>
+            <th style="width:252px">操作</th>
           </tr>
         </thead>
         <tbody id="contractList"></tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- 短剧合作合同申请 -->
+<div class="modal-mask" id="applyModal">
+  <div class="modal" style="width:900px;max-width:96vw;max-height:92vh">
+    <div class="modal-head">
+      <div class="modal-title" id="applyTitle">短剧合作合同申请</div>
+      <span class="modal-close" onclick="closeModal('applyModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="notice notice-warn" id="applyNotice" style="display:none;margin:0 0 14px"></div>
+      <div class="group-title" style="margin-top:0">乙方信息</div>
+      <div class="apply-grid">
+        <div class="form-item">
+          <label class="form-label">乙方名称</label>
+          <input type="text" class="ant-input" id="appCompany" disabled style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">乙方地址</label>
+          <input type="text" class="ant-input" id="appAddr" disabled style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">联系人</label>
+          <input type="text" class="ant-input" id="appContact" disabled style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">联系人电话</label>
+          <input type="text" class="ant-input" id="appPhone" disabled style="width:100%">
+        </div>
+        <div class="form-item apply-full">
+          <label class="form-label">营业执照</label>
+          <div class="img-thumb" id="appLicense"></div>
+        </div>
+      </div>
+
+      <div class="group-title">证件与授权</div>
+      <div class="form-item">
+        <label class="form-label">联系人身份证照片<span class="req">*</span></label>
+        <div class="upload-row">
+          <div class="upload-box" id="appIdFront" onclick="pickIdCard('front')"></div>
+          <div class="upload-box" id="appIdBack" onclick="pickIdCard('back')"></div>
+        </div>
+      </div>
+      <div class="form-item">
+        <label class="form-label">辅助查验工具</label>
+        <input type="text" class="ant-input" id="appAux" maxlength="100" placeholder="请输入辅助查验工具（选填，最多 100 字）" style="width:100%">
+      </div>
+      <div class="form-item">
+        <label class="form-label">重点元素授权</label>
+        <textarea class="ant-input" id="appKey" rows="3" placeholder="在该片制作过程中，针对如下重点元素(如有)已取得原始权利人的合法授权" style="width:100%;height:auto;min-height:76px;padding:8px 11px;resize:vertical"></textarea>
+      </div>
+
+      <div class="group-title">合作短剧作品清单</div>
+      <div class="drama-bar">
+        <div style="font-size:12px;color:var(--text-3)">至少添加 1 部短剧</div>
+        <button class="btn btn-outline" onclick="addDrama()">新增短剧</button>
+      </div>
+      <div class="drama-scroll">
+        <table class="drama-table">
+          <thead>
+            <tr>
+              <th style="width:40px">序号</th>
+              <th style="width:100px">剧本名称</th>
+              <th style="width:132px">短剧名称<div style="font-weight:400">作品名变更不影响本清单效力</div></th>
+              <th style="width:68px">类型</th>
+              <th style="width:56px">总集数</th>
+              <th style="width:84px">总时长</th>
+              <th style="width:92px">正式启动<br>制作日期</th>
+              <th style="width:92px">样片<br>交付日期</th>
+              <th style="width:92px">成片<br>交付日期</th>
+              <th style="width:92px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="appDramaList"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('applyModal')">取消</button>
+      <button class="btn btn-primary" id="applySubmitBtn" onclick="submitApply()">提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- 短剧清单：新增 / 编辑 -->
+<div class="modal-mask" id="dramaModal">
+  <div class="modal" style="width:560px">
+    <div class="modal-head">
+      <div class="modal-title" id="dramaTitle">新增短剧</div>
+      <span class="modal-close" onclick="closeModal('dramaModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">剧本名称<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="dBook" placeholder="请输入剧本名称" style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">短剧名称<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="dName" placeholder="请输入短剧名称" style="width:100%">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">类型</label>
+          <input type="text" class="ant-input" id="dType" placeholder="如：都市情感" style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">总集数</label>
+          <input type="text" class="ant-input" id="dEpisodes" placeholder="如：80" style="width:100%">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">总时长</label>
+          <input type="text" class="ant-input" id="dDuration" placeholder="如：160 分钟" style="width:100%">
+        </div>
+        <div class="form-item"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">正式启动制作日期</label>
+          <input type="date" class="ant-input" id="dStart" style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">样片交付日期</label>
+          <input type="date" class="ant-input" id="dSample" style="width:100%">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item" style="margin-bottom:0">
+          <label class="form-label">成片交付日期</label>
+          <input type="date" class="ant-input" id="dFinish" style="width:100%">
+        </div>
+        <div class="form-item" style="margin-bottom:0"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('dramaModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveDrama()">确定</button>
     </div>
   </div>
 </div>
@@ -1161,11 +1330,60 @@ var DEMO_CONTRACTS = [
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-01 15:00:00',
     partyB: pb('Hangzhou Zhuiguang Culture Media Co., Ltd.', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'Hangzhou Zhuiguang Culture Media Co., Ltd.', '6217000000000000', 'China Construction Bank, Hangzhou Branch'),
     exclusiveRate: '30', nonExclusiveRate: '20', refillReason: ''
+  },
+  // ===== 短剧合作确认单（新类型演示数据） =====
+  {
+    no: 'HT202611-011', name: '盛夏心动、逆光告白等2部短剧合作确认单', type: 'confirm',
+    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'generating', coopType: '',
+    accountName: '光影工场', accountId: '1001',
+    generateTime: '2026-11-28 10:12:00', signTime: '',
+    reviewer: '', reviewStage: '', reviewTime: '',
+    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
+    dramas: [
+      { book: 'B20260010231', name: '盛夏心动', type: '都市情感', episodes: '80', duration: '160 分钟', start: '2026-12-01', sample: '2026-12-20', finish: '2027-01-15' },
+      { book: 'B20260010245', name: '逆光告白', type: '校园青春', episodes: '60', duration: '120 分钟', start: '2026-12-05', sample: '2026-12-25', finish: '2027-01-20' }
+    ],
+    idFront: '身份证正面.jpg', idBack: '身份证反面.jpg',
+    auxTool: 'AI 查重工具 v2', keyElements: '剧名、人物形象、配乐均已取得原始权利人授权',
+    exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
+  },
+  {
+    no: 'HT202611-012', name: '深海回声等3部短剧合作确认单', type: 'confirm',
+    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'refill', coopType: '',
+    accountName: '光影工场', accountId: '1001',
+    generateTime: '2026-11-26 15:40:00', signTime: '',
+    reviewer: '冰雨', reviewStage: '', reviewTime: '2026-11-27 09:20:00',
+    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
+    dramas: [
+      { book: 'B20260010302', name: '深海回声', type: '悬疑推理', episodes: '72', duration: '144 分钟', start: '2026-12-10', sample: '2026-12-30', finish: '2027-02-01' },
+      { book: 'B20260010311', name: '长夜将至', type: '古装权谋', episodes: '90', duration: '180 分钟', start: '2026-12-15', sample: '2027-01-05', finish: '2027-02-10' },
+      { book: 'B20260010318', name: '雾中灯塔', type: '都市悬疑', episodes: '64', duration: '128 分钟', start: '2026-12-18', sample: '2027-01-08', finish: '2027-02-15' }
+    ],
+    idFront: '身份证正面.jpg', idBack: '',
+    auxTool: '', keyElements: '',
+    exclusiveRate: '', nonExclusiveRate: '',
+    refillReason: '第 2 部短剧《长夜将至》的短剧名称与剧本名称不一致，请核对后重新提交'
+  },
+  {
+    no: 'HT202610-008', name: '豪门医女等1部短剧合作确认单', type: 'confirm',
+    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'done', coopType: '',
+    accountName: '光影工场', accountId: '1001',
+    generateTime: '2026-10-18 11:00:00', signTime: '2026-10-22 16:35:12',
+    reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-10-19 10:00:00',
+    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
+    dramas: [
+      { book: 'B20260010088', name: '豪门医女', type: '都市情感', episodes: '70', duration: '140 分钟', start: '2026-10-25', sample: '2026-11-10', finish: '2026-12-01' }
+    ],
+    idFront: '身份证正面.jpg', idBack: '身份证反面.jpg',
+    auxTool: '人工复核', keyElements: '剧名、人物形象',
+    exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
   }
 ];
 
-// 合同类型映射（两份：合作框架协议 + 保密协议）
+// 合同类型映射（授权入驻合同 / 短剧合作确认单；framework、nda 为合同内两份协议）
 var CONTRACT_TYPE = {
+  auth: { label: '授权入驻合同' },
+  confirm: { label: '短剧合作确认单' },
   framework: { label: '合作框架协议' },
   nda: { label: '保密协议' }
 };
@@ -1175,9 +1393,9 @@ function typeLabel(key) {
 }
 
 // 合同状态映射（4 态，2026-11-18 移除「填写信息」）
-// 注意：generating 对外展示为「审核中」，refill 对外展示为「审核驳回」
+// 注意：generating 即「合同审核中」，refill 对外展示为「审核驳回」
 var CONTRACT_STATUS = {
-  generating: { label: '合同生成',   cls: 'tag-blue' },
+  generating: { label: '合同审核中', cls: 'tag-blue' },
   refill:     { label: '合同信息重填', cls: 'tag-pink' },
   pending:    { label: '待签署',   cls: 'tag-orange' },
   done:       { label: '已签署',   cls: 'tag-green' }
@@ -1478,10 +1696,11 @@ document.addEventListener('click', function (e) {
   // CONTRACT_TYPE / CONTRACT_STATUS / typeLabel / contractStatusTag / DEMO_CONTRACTS 已在公共 common.js 定义
 
   var TYPE_OPTIONS = [
-    { key: 'all', label: '授权入驻合同' }
+    { key: 'auth', label: '授权入驻合同' },
+    { key: 'confirm', label: '短剧合作确认单' }
   ];
   var STATUS_OPTIONS = [
-    { key: 'generating', label: '合同生成' },
+    { key: 'generating', label: '合同审核中' },
     { key: 'refill', label: '合同信息重填' },
     { key: 'pending', label: '待签署' },
     { key: 'done', label: '已签署' }
@@ -1492,6 +1711,254 @@ document.addEventListener('click', function (e) {
   var currentNo = null;
 
   function findContract(no) { return DEMO_CONTRACTS.find(function (x) { return x.no === no; }); }
+
+  // 合同标题：短剧合作确认单用生成名称，授权入驻合同沿用「主体 + 类型」
+  function contractTitle(c) {
+    if (c.name) return c.name;
+    return c.company + ' 授权入驻合同';
+  }
+
+  // ========== 短剧合作合同申请 ==========
+  var APPLY = { idFront: '', idBack: '', dramas: [], editNo: null };
+  var dramaEditIndex = -1;
+
+  function applyNow() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function licenseSvg() {
+    return '<svg viewBox="0 0 150 96" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="150" height="96" fill="#fff"/>' +
+      '<rect x="7" y="7" width="136" height="82" rx="2" fill="#fdf7f9" stroke="#e6c6d2"/>' +
+      '<text x="75" y="26" text-anchor="middle" font-size="10" fill="#b06a85">营业执照（副本）</text>' +
+      '<rect x="18" y="36" width="58" height="3" fill="#eddfe4"/>' +
+      '<rect x="18" y="45" width="88" height="3" fill="#eddfe4"/>' +
+      '<rect x="18" y="54" width="72" height="3" fill="#eddfe4"/>' +
+      '<rect x="18" y="63" width="50" height="3" fill="#eddfe4"/>' +
+      '<circle cx="117" cy="64" r="15" fill="none" stroke="#e8b9c9" stroke-width="1.5"/>' +
+      '<text x="117" y="67" text-anchor="middle" font-size="7" fill="#d59ab0">登记机关</text>' +
+    '</svg>';
+  }
+
+  function renderIdCard(side) {
+    var box = document.getElementById(side === 'front' ? 'appIdFront' : 'appIdBack');
+    if (!box) return;
+    var name = side === 'front' ? APPLY.idFront : APPLY.idBack;
+    var label = side === 'front' ? '身份证正面' : '身份证反面';
+    if (!name) {
+      box.classList.remove('has');
+      box.innerHTML = '<svg viewBox="0 0 20 20" fill="none" width="18" height="18"><path d="M10 13V4m0 0L6 8m4-4 4 4M4 16h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span>' + label + '（点击上传）</span>';
+    } else {
+      box.classList.add('has');
+      box.innerHTML = '<svg viewBox="0 0 20 20" fill="none" width="18" height="18" style="color:var(--brand)"><path d="m5 10 3.5 3.5L15 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span class="u-name">' + name + '</span>' +
+        '<span class="u-del" onclick="clearIdCard(\'' + side + '\', event)">删除</span>';
+    }
+  }
+
+  function pickIdCard(side) {
+    APPLY[side === 'front' ? 'idFront' : 'idBack'] = side === 'front' ? '身份证正面.jpg' : '身份证反面.jpg';
+    renderIdCard(side);
+  }
+  function clearIdCard(side, e) {
+    if (e) e.stopPropagation();
+    APPLY[side === 'front' ? 'idFront' : 'idBack'] = '';
+    renderIdCard(side);
+  }
+
+  function renderDramaList() {
+    var tbody = document.getElementById('appDramaList');
+    if (!tbody) return;
+    if (!APPLY.dramas.length) {
+      tbody.innerHTML = '<tr><td colspan="10" style="color:var(--text-3);padding:18px 0">暂无短剧，请点击「新增短剧」</td></tr>';
+      return;
+    }
+    tbody.innerHTML = APPLY.dramas.map(function (d, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td>' + (d.book || '—') + '</td>' +
+        '<td>' + (d.name || '—') + '</td>' +
+        '<td>' + (d.type || '—') + '</td>' +
+        '<td>' + (d.episodes || '—') + '</td>' +
+        '<td>' + (d.duration || '—') + '</td>' +
+        '<td class="mono">' + (d.start || '—') + '</td>' +
+        '<td class="mono">' + (d.sample || '—') + '</td>' +
+        '<td class="mono">' + (d.finish || '—') + '</td>' +
+        '<td class="d-ops">' +
+          '<span class="op-link" onclick="editDrama(' + i + ')">编辑</span>' +
+          '<span class="op-link" onclick="delDrama(' + i + ')">删除</span>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function openApply() {
+    APPLY = { idFront: '', idBack: '', dramas: [], editNo: null };
+    document.getElementById('applyTitle').textContent = '短剧合作合同申请';
+    document.getElementById('applySubmitBtn').textContent = '提交';
+    document.getElementById('applyNotice').style.display = 'none';
+    document.getElementById('appCompany').value = DEMO_USER.company;
+    document.getElementById('appAddr').value = DEMO_USER.companyAddr || '';
+    document.getElementById('appContact').value = DEMO_USER.contact;
+    document.getElementById('appPhone').value = DEMO_USER.contactPhone;
+    document.getElementById('appLicense').innerHTML = licenseSvg();
+    document.getElementById('appAux').value = '';
+    document.getElementById('appKey').value = '';
+    renderIdCard('front'); renderIdCard('back');
+    renderDramaList();
+    openModal('applyModal');
+  }
+
+  // 确认单被打回：与新建同一套表单，全部可编辑
+  function openApplyEdit(c) {
+    openApply();
+    APPLY = {
+      idFront: c.idFront || '', idBack: c.idBack || '',
+      dramas: (c.dramas || []).map(function (d) { return JSON.parse(JSON.stringify(d)); }),
+      editNo: c.no
+    };
+    document.getElementById('applyTitle').textContent = '合同信息重填 · 短剧合作确认单';
+    document.getElementById('applySubmitBtn').textContent = '重新提交';
+    var notice = document.getElementById('applyNotice');
+    if (c.refillReason) {
+      notice.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="M10 3 2.5 16h15L10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v3.5M10 14v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div>合同信息重填原因：' + c.refillReason + '</div>';
+      notice.style.display = 'flex';
+    } else {
+      notice.style.display = 'none';
+    }
+    document.getElementById('appAux').value = c.auxTool || '';
+    document.getElementById('appKey').value = c.keyElements || '';
+    renderIdCard('front'); renderIdCard('back');
+    renderDramaList();
+    openModal('applyModal');
+  }
+
+  function addDrama() {
+    dramaEditIndex = -1;
+    document.getElementById('dramaTitle').textContent = '新增短剧';
+    ['dBook', 'dName', 'dType', 'dEpisodes', 'dDuration', 'dStart', 'dSample', 'dFinish'].forEach(function (id) {
+      document.getElementById(id).value = '';
+    });
+    openModal('dramaModal');
+  }
+
+  function editDrama(i) {
+    var d = APPLY.dramas[i];
+    if (!d) return;
+    dramaEditIndex = i;
+    document.getElementById('dramaTitle').textContent = '编辑短剧';
+    document.getElementById('dBook').value = d.book || '';
+    document.getElementById('dName').value = d.name || '';
+    document.getElementById('dType').value = d.type || '';
+    document.getElementById('dEpisodes').value = d.episodes || '';
+    document.getElementById('dDuration').value = d.duration || '';
+    document.getElementById('dStart').value = d.start || '';
+    document.getElementById('dSample').value = d.sample || '';
+    document.getElementById('dFinish').value = d.finish || '';
+    openModal('dramaModal');
+  }
+
+  function delDrama(i) {
+    APPLY.dramas.splice(i, 1);
+    renderDramaList();
+  }
+
+  function saveDrama() {
+    var book = document.getElementById('dBook').value.trim();
+    var name = document.getElementById('dName').value.trim();
+    if (!book) { showToast('请输入剧本名称', 'err'); return; }
+    if (!name) { showToast('请输入短剧名称', 'err'); return; }
+    var rec = {
+      book: book, name: name,
+      type: document.getElementById('dType').value.trim(),
+      episodes: document.getElementById('dEpisodes').value.trim(),
+      duration: document.getElementById('dDuration').value.trim(),
+      start: document.getElementById('dStart').value,
+      sample: document.getElementById('dSample').value,
+      finish: document.getElementById('dFinish').value
+    };
+    if (dramaEditIndex >= 0) APPLY.dramas[dramaEditIndex] = rec;
+    else APPLY.dramas.push(rec);
+    renderDramaList();
+    closeModal('dramaModal');
+  }
+
+  function nextApplyNo() {
+    var d = new Date();
+    var ym = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2);
+    var prefix = 'HT' + ym + '-';
+    var max = 0;
+    DEMO_CONTRACTS.forEach(function (c) {
+      if (c.no.indexOf(prefix) === 0) {
+        var n = parseInt(c.no.slice(prefix.length), 10);
+        if (!isNaN(n) && n > max) max = n;
+      }
+    });
+    return prefix + ('00' + (max + 1)).slice(-3);
+  }
+
+  function submitApply() {
+    if (!APPLY.idFront) { showToast('请上传身份证正面', 'err'); return; }
+    if (!APPLY.idBack) { showToast('请上传身份证反面', 'err'); return; }
+    if (!APPLY.dramas.length) { showToast('请至少添加 1 部短剧', 'err'); return; }
+
+    var names = APPLY.dramas.map(function (d) { return (d.name || '').trim(); }).filter(Boolean);
+    var head = names.slice(0, 2).map(function (n) { return n.length > 30 ? n.slice(0, 30) : n; }).join('、');
+    var title = head + '等' + APPLY.dramas.length + '部短剧合作确认单';
+
+    var auxTool = document.getElementById('appAux').value.trim();
+    var keyElements = document.getElementById('appKey').value.trim();
+
+    // 打回重填：更新原合同后重新进入审核
+    if (APPLY.editNo) {
+      var ec = findContract(APPLY.editNo);
+      if (ec) {
+        ec.name = title;
+        ec.dramas = APPLY.dramas.slice();
+        ec.idFront = APPLY.idFront;
+        ec.idBack = APPLY.idBack;
+        ec.auxTool = auxTool;
+        ec.keyElements = keyElements;
+        ec.status = 'generating';
+        ec.refillReason = '';
+        ec.generateTime = applyNow();
+        ec.reviewer = ''; ec.reviewTime = '';
+      }
+      closeModal('applyModal');
+      renderList();
+      showToast('合同信息已重新提交', 'ok');
+      return;
+    }
+
+    DEMO_CONTRACTS.unshift({
+      no: nextApplyNo(),
+      name: title,
+      type: 'confirm',
+      company: DEMO_USER.company,
+      docs: [],
+      status: 'generating',
+      coopType: '',
+      generateTime: applyNow(),
+      signTime: '',
+      reviewer: '', reviewStage: '', reviewTime: '',
+      partyB: pb(DEMO_USER.company, DEMO_USER.companyAddr || '', DEMO_USER.contact, DEMO_USER.contactPhone, DEMO_USER.email, '', '', ''),
+      crew: emptyCrew(),
+      dramas: APPLY.dramas.slice(),
+      idFront: APPLY.idFront,
+      idBack: APPLY.idBack,
+      auxTool: auxTool,
+      keyElements: keyElements,
+      exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
+    });
+
+    closeModal('applyModal');
+    renderList();
+    showToast('申请已提交，等待商务审核', 'ok');
+  }
 
   // ========== 通用多选渲染 ==========
   function labelOf(options, k) { var o = options.find(function (x) { return x.key === k; }); return o ? t(o.label) : k; }
@@ -1567,11 +2034,11 @@ document.addEventListener('click', function (e) {
     var gen = genPicker.get();
     var sign = signPicker.get();
     return DEMO_CONTRACTS.filter(function (c) {
-      var fullName = c.company + ' 授权入驻合同';
+      var fullName = contractTitle(c);
       if (name && fullName.indexOf(name) === -1) return false;
       if (no && c.no.indexOf(no) === -1) return false;
       if (company && c.partyB[0].value.indexOf(company) === -1) return false;
-      if (selectedTypes.length > 0 && selectedTypes.indexOf('all') === -1) return false;
+      if (selectedTypes.length > 0 && selectedTypes.indexOf(c.type || 'auth') === -1) return false;
       if (selectedStatus.length > 0 && selectedStatus.indexOf(c.status) === -1) return false;
       if (gen.start && (!c.generateTime || c.generateTime < gen.start)) return false;
       if (gen.end && (!c.generateTime || c.generateTime > gen.end)) return false;
@@ -1605,10 +2072,8 @@ document.addEventListener('click', function (e) {
     var ops = [];
     if (c.status === 'generating') {
       ops.push('<span class="op-link" onclick="viewContract(\'' + c.no + '\')">' + t('信息查看') + '</span>');
-      ops.push('<span class="op-link" onclick="previewContract(\'' + c.no + '\')">' + t('模板预览') + '</span>');
     } else if (c.status === 'refill') {
       ops.push('<span class="op-link" onclick="openFill(\'' + c.no + '\')">' + t('合同信息填写') + '</span>');
-      ops.push('<span class="op-link" onclick="previewContract(\'' + c.no + '\')">' + t('模板预览') + '</span>');
     } else if (c.status === 'pending') {
       ops.push('<span class="op-link" onclick="viewContract(\'' + c.no + '\')">' + t('信息查看') + '</span>');
       ops.push('<span class="op-link" onclick="previewContract(\'' + c.no + '\')">' + t('模板预览') + '</span>');
@@ -1629,10 +2094,10 @@ document.addEventListener('click', function (e) {
     }
     tbody.innerHTML = list.map(function (c) {
       return '<tr>' +
-        '<td><div class="cell-title">' + c.company + ' 授权入驻合同</div>' +
+        '<td><div class="cell-title">' + contractTitle(c) + '</div>' +
           '<div class="contract-no">' + c.no + '</div></td>' +
         '<td>' + (c.partyB[0].value || '—') + '</td>' +
-        '<td style="white-space:nowrap">授权入驻合同</td>' +
+        '<td style="white-space:nowrap">' + typeLabel(c.type || 'auth') + '</td>' +
         '<td>' + renderStatusCell(c) + '</td>' +
         '<td class="mono text-2">' + (c.generateTime || '—') + '</td>' +
         '<td class="mono text-2">' + (c.signTime || '—') + '</td>' +
@@ -1662,6 +2127,32 @@ DEMO_CONTRACTS.forEach(function (c) { c.crew = emptyCrew(); });
 
 function viewContract(no) {
     var c = findContract(no);
+
+    // 短剧合作确认单：展示申请信息 + 作品清单
+    if ((c.type || 'auth') === 'confirm') {
+      var h = '';
+      h += fieldRow(t('合同名称'), c.name || '—');
+      h += fieldRow(t('乙方名称'), c.company || '—');
+      h += fieldRow(t('联系人'), (c.partyB[2] || {}).value || '—');
+      h += fieldRow(t('联系人电话'), (c.partyB[3] || {}).value || '—');
+      h += fieldRow(t('联系人身份证照片'), (c.idFront || '—') + ' / ' + (c.idBack || '—'));
+      h += fieldRow(t('辅助查验工具'), c.auxTool || '—');
+      h += fieldRow(t('重点元素授权'), c.keyElements || '—');
+      h += '<div class="group-title" style="margin-top:12px">' + t('合作短剧作品清单') + '</div>';
+      h += '<div class="drama-scroll" style="margin-top:8px"><table class="drama-table"><thead><tr>' +
+        '<th style="width:44px">序号</th><th>剧本名称</th><th>短剧名称</th><th>类型</th>' +
+        '<th>总集数</th><th>总时长</th><th>启动制作</th><th>样片交付</th><th>成片交付</th></tr></thead><tbody>' +
+        (c.dramas || []).map(function (d, i) {
+          return '<tr><td>' + (i + 1) + '</td><td>' + (d.book || '—') + '</td><td>' + (d.name || '—') + '</td>' +
+            '<td>' + (d.type || '—') + '</td><td>' + (d.episodes || '—') + '</td><td>' + (d.duration || '—') + '</td>' +
+            '<td class="mono">' + (d.start || '—') + '</td><td class="mono">' + (d.sample || '—') + '</td><td class="mono">' + (d.finish || '—') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+      document.getElementById('viewModalBody').innerHTML = h;
+      openModal('viewModal');
+      return;
+    }
+
     var html = '';
     html += fieldRow(t('合作类型'), c.coopType || '—');
     c.partyB.forEach(function (f) { html += fieldRow(f.label, f.value); });
@@ -1687,6 +2178,7 @@ function viewContract(no) {
   function openFill(no) {
     currentNo = no;
     var c = findContract(no);
+    if (c && c.type === 'confirm') { openApplyEdit(c); return; }
 
     var html = '';
     if (c.status === 'refill' && c.refillReason) {
@@ -1694,16 +2186,6 @@ function viewContract(no) {
         '<svg viewBox="0 0 20 20" fill="none"><path d="M10 3 2.5 16h15L10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v3.5M10 14v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
         '<div>' + t('合同信息重填原因') + '：' + c.refillReason + '</div></div>';
     }
-
-    html += '<div class="form-item">' +
-      '<label class="form-label">' + t('合作类型') + '<span class="req">*</span></label>' +
-      '<select class="form-input" id="fillCoopType">' +
-        '<option value="">' + t('请选择合作类型') + '</option>' +
-        ['付费独家', '付费非独家', '免费独家', '免费非独家'].map(function (v) {
-          return '<option value="' + v + '"' + (c.coopType === v ? ' selected' : '') + '>' + v + '</option>';
-        }).join('') +
-      '</select>' +
-    '</div>';
 
     html += '<div style="font-size:12px;color:var(--text-3);margin:14px 0 14px">以下信息同步自认证信息，不支持修改</div>';
     c.partyB.forEach(function (f, i) {
@@ -1732,9 +2214,6 @@ function viewContract(no) {
   function submitFill() {
     var c = findContract(currentNo);
     if (!c) return;
-    var coop = document.getElementById('fillCoopType').value;
-    if (!coop) { showToast(t('请选择合作类型'), 'err'); return; }
-    c.coopType = coop;
     var fields = document.querySelectorAll('#fillModalBody .fill-field');
     fields.forEach(function (el) {
       var idx = parseInt(el.getAttribute('data-index'), 10);
