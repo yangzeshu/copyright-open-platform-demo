@@ -861,6 +861,28 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   </div>
 </div>
 
+<!-- 编辑商务弹窗 -->
+<div class="modal-mask" id="editBizModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-head">
+      <div class="modal-title">编辑商务</div>
+      <span class="modal-close" onclick="closeModal('editBizModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="form-item" style="margin-bottom:0">
+        <label class="form-label">商务<span class="req">*</span></label>
+        <select class="ant-input" id="editBizSel" style="width:100%">
+          <option value="">请选择商务</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('editBizModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveEditBusiness()">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- 模板预览弹窗 -->
 <div class="modal-mask" id="previewModal">
   <div class="modal modal-lg" style="width:760px">
@@ -2340,6 +2362,7 @@ var DEMO_ACCOUNTS = [
   function renderOps(c) {
     var ops = [];
     ops.push('<span class="op-link" onclick="viewDetail(\'' + c.no + '\')">详情</span>');
+    ops.push('<span class="op-link" onclick="openEditBusiness(\'' + c.no + '\')">编辑商务</span>');
     // 已签署合同不再展示「模板预览」
     if (c.status !== 'done') {
       ops.push('<span class="op-link" onclick="previewContract(\'' + c.no + '\')">模板预览</span>');
@@ -2348,6 +2371,32 @@ var DEMO_ACCOUNTS = [
       ops.push('<span class="op-link" onclick="downloadContract(\'' + c.no + '\')">合同下载</span>');
     }
     return '<div class="op-col">' + ops.join('') + '</div>';
+  }
+
+  // ========== 编辑商务（列表内快捷修改） ==========
+  var BUSINESS_LIST = ['枥文', '冰雨', '禾呈', '芋头', '泰瑞', '大料'];
+  var editBizNo = null;
+
+  function openEditBusiness(no) {
+    var c = findContract(no);
+    if (!c) return;
+    editBizNo = no;
+    var sel = document.getElementById('editBizSel');
+    sel.innerHTML = '<option value="">请选择商务</option>' +
+      BUSINESS_LIST.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+    sel.value = c.business || '';
+    openModal('editBizModal');
+  }
+
+  function saveEditBusiness() {
+    var v = document.getElementById('editBizSel').value;
+    if (!v) { showToast('请选择商务', 'err'); return; }
+    var c = findContract(editBizNo);
+    if (!c) return;
+    c.business = v;
+    closeModal('editBizModal');
+    renderList();
+    showToast('商务已更新为「' + v + '」', 'ok');
   }
 
   function renderList() {
