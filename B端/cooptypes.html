@@ -618,9 +618,9 @@ textarea.form-input { resize: vertical; min-height: 90px; }
             <tr>
               <th style="width:74px">配置ID</th>
               <th style="width:210px;white-space:normal">模板名称</th>
-              <th style="width:146px;white-space:normal">合作类型</th>
+              <th style="width:170px;white-space:normal">合作类型</th>
               <th style="width:190px;white-space:normal">可用团队</th>
-              <th style="width:322px">三方模板ID</th>
+              <th style="width:298px">三方模板ID</th>
               <th style="width:102px">状态</th>
               <th style="width:64px">操作</th>
             </tr>
@@ -648,9 +648,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       </div>
       <div class="form-item">
         <label class="form-label">合作类型</label>
-        <select class="ant-input" id="ctContent" style="width:100%">
-          <option value="">请选择合作类型</option>
-        </select>
+        <div class="ms-wrap" id="ctKindWrap">
+          <div class="ms-box" id="ctKindBox" onclick="toggleKindPanel(event)">
+            <span class="ms-ph" id="ctKindText">请选择合作类型</span>
+            <span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="ms-panel" id="ctKindPanel"></div>
+        </div>
       </div>
       <div class="form-item">
         <label class="form-label">可用团队</label>
@@ -816,17 +820,33 @@ document.addEventListener('click', function (e) {
   var currentPage = 1;
 
   var DEMO_COOP = [
-    { id: 'CT1001', name: '微短剧_5000承制费+分成+60%算力补贴', display: '微短剧_5000承制费+分成+60%算力补贴', teams: ['冠军团队', '九天团队'], tplId: '5c1480b2f70c492a8e423316669be21d', kind: '承制剧', status: '启用' },
-    { id: 'CT1002', name: '微短剧_分成+60%算力补贴+1500激励', display: '微短剧_分成+60%算力补贴+1500激励', teams: ['冠军团队', '九天团队'], tplId: '07be6a7eac4b473181d60a09e1a58949', kind: '承制剧', status: '启用' },
-    { id: 'CT1003', name: '微短剧_0补贴', display: '微短剧_0补贴', teams: ['冠军团队', '九天团队'], tplId: '302e7dd413ed47b18786958afb700161', kind: '承制剧', status: '启用' },
-    { id: 'CT1004', name: '解说漫_分成', display: '解说漫_分成', teams: ['冠军团队', '九天团队'], tplId: 'bffc2d00e0824272bf2c0d897f81da3d', kind: '成品剧', status: '启用' },
-    { id: 'CT1005', name: '解说漫_120元per分钟+分成+20%补贴', display: '解说漫_120元per分钟+分成+20%补贴', teams: ['冠军团队', '九天团队'], tplId: '2fd0e6c3c39d4a22a3e32ff1ae93f750', kind: '成品剧', status: '停用' },
-    { id: 'CT1006', name: '解说漫_120per分钟+分成', display: '解说漫_120per分钟+分成', teams: ['冠军团队', '九天团队'], tplId: 'a1aec678342c4d77bf3573d91b53033e', kind: '成品剧', status: '启用' },
-    { id: 'CT1007', name: '成品剧_分成', display: '成品剧_分成', teams: ['九天团队'], tplId: '0e764a6248d449f6828d4c3c006a121d', kind: '成品剧', status: '启用' }
+    { id: 'CT1001', name: '微短剧_5000承制费+分成+60%算力补贴', display: '微短剧_5000承制费+分成+60%算力补贴', teams: ['冠军团队', '九天团队'], tplId: '5c1480b2f70c492a8e423316669be21d', kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1002', name: '微短剧_分成+60%算力补贴+1500激励', display: '微短剧_分成+60%算力补贴+1500激励', teams: ['冠军团队', '九天团队'], tplId: '07be6a7eac4b473181d60a09e1a58949', kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1003', name: '微短剧_0补贴', display: '微短剧_0补贴', teams: ['冠军团队', '九天团队'], tplId: '302e7dd413ed47b18786958afb700161', kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1004', name: '解说漫_分成', display: '解说漫_分成', teams: ['冠军团队', '九天团队'], tplId: 'bffc2d00e0824272bf2c0d897f81da3d', kinds: ['成品剧'], status: '启用' },
+    { id: 'CT1005', name: '解说漫_120元per分钟+分成+20%补贴', display: '解说漫_120元per分钟+分成+20%补贴', teams: ['冠军团队', '九天团队'], tplId: '2fd0e6c3c39d4a22a3e32ff1ae93f750', kinds: ['成品剧'], status: '停用' },
+    { id: 'CT1006', name: '解说漫_120per分钟+分成', display: '解说漫_120per分钟+分成', teams: ['冠军团队', '九天团队'], tplId: 'a1aec678342c4d77bf3573d91b53033e', kinds: ['成品剧'], status: '启用' },
+    { id: 'CT1007', name: '成品剧_分成', display: '成品剧_分成', teams: ['九天团队'], tplId: '0e764a6248d449f6828d4c3c006a121d', kinds: ['成品剧'], status: '启用' }
   ];
 
   var editId = null;
   var msTeams = [];
+  var msKinds = [];
+  var CT_LS_KEY = 'cp_coop_templates_v1';
+
+  // 配置数据落盘，供【分成策略】页读取「适用合同模板」枚举
+  function persistCoop() {
+    try { localStorage.setItem(CT_LS_KEY, JSON.stringify(DEMO_COOP)); } catch (e) {}
+  }
+  (function restoreCoop() {
+    try {
+      var raw = localStorage.getItem(CT_LS_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (arr && arr.length) DEMO_COOP = arr;
+      }
+    } catch (e) {}
+  })();
 
   // ===================== 列表 =====================
   function filteredList() {
@@ -839,7 +859,7 @@ document.addEventListener('click', function (e) {
       if (name && c.name.indexOf(name) === -1) return false;
       if (team && (c.teams || []).indexOf(team) === -1) return false;
       if (tpl && c.tplId.indexOf(tpl) === -1) return false;
-      if (kind && c.kind !== kind) return false;
+      if (kind && (c.kinds || []).indexOf(kind) === -1) return false;
       if (status && c.status !== status) return false;
       return true;
     });
@@ -859,7 +879,7 @@ document.addEventListener('click', function (e) {
         return '<tr>' +
           '<td class="mono">' + c.id + '</td>' +
           '<td style="text-align:left;white-space:normal">' + c.name + '</td>' +
-          '<td>' + (c.kind || '—') + '</td>' +
+          '<td>' + ((c.kinds || []).join('、') || '—') + '</td>' +
           '<td>' + ((c.teams || []).join('、') || '—') + '</td>' +
           '<td class="mono text-2">' + c.tplId + '</td>' +
           '<td><label class="switch"><input type="checkbox"' + (c.status === '启用' ? ' checked' : '') +
@@ -906,6 +926,7 @@ document.addEventListener('click', function (e) {
     var c = DEMO_COOP.filter(function (x) { return x.id === id; })[0];
     if (!c) return;
     c.status = c.status === '启用' ? '停用' : '启用';
+    persistCoop();
     renderList();
     showToast('已' + c.status + '：' + c.name, 'ok');
   }
@@ -938,18 +959,52 @@ document.addEventListener('click', function (e) {
     if (i === -1) msTeams.push(v); else msTeams.splice(i, 1);
     renderTeams();
   }
+
+  // ===================== 合作类型多选 =====================
+  var MS_ARROW = '<span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+  function renderKinds() {
+    var box = document.getElementById('ctKindBox');
+    var panel = document.getElementById('ctKindPanel');
+    if (!box || !panel) return;
+    if (msKinds.length === 0) {
+      box.innerHTML = '<span class="ms-ph">请选择合作类型</span>' + MS_ARROW;
+    } else {
+      box.innerHTML = msKinds.map(function (v) {
+        return '<span class="ms-tag">' + v + '</span>';
+      }).join('') + MS_ARROW;
+    }
+    panel.innerHTML = COOP_KINDS.map(function (o) {
+      var on = msKinds.indexOf(o) !== -1;
+      return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickKind(\'' + o + '\', event)"><span class="ms-check">✓</span>' + o + '</div>';
+    }).join('');
+  }
+
+  function toggleKindPanel(e) {
+    e.stopPropagation();
+    document.getElementById('ctKindPanel').classList.toggle('show');
+  }
+  function pickKind(v, e) {
+    e.stopPropagation();
+    var i = msKinds.indexOf(v);
+    if (i === -1) msKinds.push(v); else msKinds.splice(i, 1);
+    renderKinds();
+  }
+
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#ctTeamWrap')) document.getElementById('ctTeamPanel').classList.remove('show');
+    if (!e.target.closest('#ctKindWrap')) document.getElementById('ctKindPanel').classList.remove('show');
   });
 
   // ===================== 新建 / 编辑 =====================
   function openAdd() {
     editId = null;
     msTeams = [];
+    msKinds = [];
     document.getElementById('coopTitle').textContent = '新建合同模板';
     document.getElementById('ctName').value = '';
     document.getElementById('ctTpl').value = '';
-    document.getElementById('ctContent').value = '';
+    renderKinds();
     renderTeams();
     openModal('coopModal');
   }
@@ -959,10 +1014,11 @@ document.addEventListener('click', function (e) {
     if (!c) return;
     editId = id;
     msTeams = (c.teams || []).slice();
+    msKinds = (c.kinds || []).slice();
     document.getElementById('coopTitle').textContent = '编辑合同模板';
     document.getElementById('ctName').value = c.name;
     document.getElementById('ctTpl').value = c.tplId;
-    document.getElementById('ctContent').value = c.kind || '';
+    renderKinds();
     renderTeams();
     openModal('coopModal');
   }
@@ -974,19 +1030,20 @@ document.addEventListener('click', function (e) {
       name: name,
       teams: msTeams.slice(),
       tplId: document.getElementById('ctTpl').value.trim(),
-      kind: document.getElementById('ctContent').value
+      kinds: msKinds.slice()
     };
     if (editId) {
       var c = DEMO_COOP.filter(function (x) { return x.id === editId; })[0];
-      c.name = rec.name; c.teams = rec.teams; c.tplId = rec.tplId; c.kind = rec.kind;
+      c.name = rec.name; c.teams = rec.teams; c.tplId = rec.tplId; c.kinds = rec.kinds;
       showToast('已保存修改', 'ok');
     } else {
       var maxId = 1000;
       DEMO_COOP.forEach(function (x) { maxId = Math.max(maxId, parseInt(String(x.id).replace(/\D/g, ''), 10) || 0); });
-      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, teams: rec.teams, tplId: rec.tplId, kind: rec.kind, status: '启用' });
+      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, teams: rec.teams, tplId: rec.tplId, kinds: rec.kinds, status: '启用' });
       currentPage = 1;
       showToast('已新建合同模板', 'ok');
     }
+    persistCoop();
     closeModal('coopModal');
     renderList();
   }
@@ -999,9 +1056,8 @@ document.addEventListener('click', function (e) {
     TEAM_OPTIONS.map(function (t) { return '<option>' + t + '</option>'; }).join('');
   document.getElementById('searchContent').innerHTML = '<option value="">全部</option>' +
     COOP_KINDS.map(function (t) { return '<option>' + t + '</option>'; }).join('');
-  document.getElementById('ctContent').innerHTML = '<option value="">请选择内容模板</option>' +
-    COOP_KINDS.map(function (t) { return '<option>' + t + '</option>'; }).join('');
 
+  renderKinds();
   renderTeams();
   renderList();
 </script>
