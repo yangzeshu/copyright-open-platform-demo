@@ -595,18 +595,18 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
     <div class="modal-body">
     <div class="form-item">
-      <label class="form-label"><span>商务</span><span class="req">*</span></label>
-      <select class="form-input" id="signBusiness">
-        <option value="">请选择商务</option>
-      </select>
-    </div>
-
-    <div class="form-item">
       <label class="form-label"><span>合作类型</span><span class="req">*</span></label>
       <select class="form-input" id="signCoopKind" onchange="onCoopKindChange()">
         <option value="">请选择合作类型</option>
         <option value="承制剧">承制剧</option>
         <option value="成品剧">成品剧</option>
+      </select>
+    </div>
+
+    <div class="form-item">
+      <label class="form-label"><span>商务</span><span class="req">*</span></label>
+      <select class="form-input" id="signBusiness">
+        <option value="">请选择商务</option>
       </select>
     </div>
 
@@ -1614,7 +1614,6 @@ document.addEventListener('click', function (e) {
       desc.textContent = t('请填写合同信息并提交。');
       el.innerHTML = '<div class="btn-group">' +
         '<button class="btn btn-primary" onclick="openSign()">' + t('合同信息填写') + '</button>' +
-        '<button class="btn btn-outline" onclick="previewContract()">' + t('模板预览') + '</button>' +
       '</div>';
     } else if (contractState === 'generating') {
       desc.textContent = t('合同信息已提交，正在生成中，请稍候。');
@@ -1815,7 +1814,6 @@ document.addEventListener('click', function (e) {
   function viewContractInfo() {
     var html = '';
     html += fieldRow(t('合作类型'), coopKind || '—');
-    html += fieldRow(t('合同模板'), coopType || '—');
     html += fieldRow(t('商务'), signBusiness || '—');
     SIGN_FIELDS.forEach(function (f) { html += fieldRow(f.label, SIGN_PARTYB[f.key]); });
     if (coopKind === '承制剧') {

@@ -906,21 +906,15 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <div style="font-size:12px;color:var(--text-3);margin:0 0 16px">审核通过前，请补全甲方（平台方）信息，填写完成后提交进入下一环节。</div>
       <div class="form-row">
         <div class="form-item">
-          <label class="form-label">合作类型<span class="req">*</span></label>
-          <select class="ant-input" id="paCoopKind" style="width:100%" onchange="onPaKindChange()">
-            <option value="">请选择合作类型</option>
-          </select>
-        </div>
-        <div class="form-item">
           <label class="form-label">合同模板<span class="req">*</span></label>
           <select class="ant-input" id="paCoopType" style="width:100%">
             <option value="">请选择合同模板</option>
           </select>
         </div>
-      </div>
-      <div class="form-item">
-        <label class="form-label">合同编号<span class="req">*</span></label>
-        <input type="text" class="ant-input" id="paContractNo" placeholder="请输入合同编号" maxlength="50" style="width:100%">
+        <div class="form-item">
+          <label class="form-label">合同编号<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="paContractNo" placeholder="请输入合同编号" maxlength="50" style="width:100%">
+        </div>
       </div>
       <div class="form-row">
         <div class="form-item">
@@ -2491,11 +2485,14 @@ var DEMO_ACCOUNTS = [
   ];
   var COOP_TYPES = COOP_TEMPLATES.map(function (x) { return x.name; });
 
-  // 合同模板下拉：按合作类型过滤（未选合作类型时为空，必须先选合作类型）
-  function fillTplOptions(id, kind, keep) {
+  // 合同模板下拉：按合作类型过滤
+  // showAll=true 时，合作类型为空则列出全部模板（审核通过弹窗按合同已有类型过滤）
+  function fillTplOptions(id, kind, keep, showAll) {
     var el = document.getElementById(id);
     if (!el) return;
-    var list = kind ? COOP_TEMPLATES.filter(function (x) { return x.kind === kind; }) : [];
+    var list = kind
+      ? COOP_TEMPLATES.filter(function (x) { return x.kind === kind; })
+      : (showAll ? COOP_TEMPLATES.slice() : []);
     el.innerHTML = '<option value="">请选择合同模板</option>' +
       list.map(function (x) { return '<option value="' + x.name + '">' + x.name + '</option>'; }).join('');
     if (keep && list.some(function (x) { return x.name === keep; })) el.value = keep;
@@ -2507,12 +2504,6 @@ var DEMO_ACCOUNTS = [
     fillTplOptions('muCoopType', kind);
     var sec = document.getElementById('muCrewSection');
     if (sec) sec.style.display = kind === '成品剧' ? 'none' : '';
-  }
-
-  // 合作类型变化 → 重填合同模板枚举（审核通过）
-  function onPaKindChange() {
-    var kind = document.getElementById('paCoopKind').value;
-    fillTplOptions('paCoopType', kind);
   }
 
   function resetSplitInput(inputId, hiddenId) {
@@ -2712,6 +2703,7 @@ var DEMO_ACCOUNTS = [
     openPassForm();
   }
   // 打开「甲方信息」表单（通过前必填）
+  // 合作类型不在这里选（取 C 端用户选择），合同模板枚举直接按该类型过滤
   function openPassForm() {
     ['paContractNo', 'paContact', 'paPhone', 'paEmail', 'paTerm'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -2719,13 +2711,14 @@ var DEMO_ACCOUNTS = [
     });
     resetSplitInput('paSplit', 'paSplitValue');
     resetDeposit('pa');
-    var paKindSel = document.getElementById('paCoopKind');
-    if (paKindSel) paKindSel.value = '';
-    fillTplOptions('paCoopType', '');
+    var kinds = currentBizNos.map(function (no) {
+      var c = findContract(no);
+      return c ? (c.coopKind || '') : '';
+    }).filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+    fillTplOptions('paCoopType', kinds.length === 1 ? kinds[0] : '', '', true);
     openModal('bizModal');
   }
   function confirmBiz() {
-    var coopKind = document.getElementById('paCoopKind').value;
     var coopType = document.getElementById('paCoopType').value;
     var contractNo = document.getElementById('paContractNo').value.trim();
     var contact = document.getElementById('paContact').value.trim();
@@ -2733,7 +2726,6 @@ var DEMO_ACCOUNTS = [
     var email = document.getElementById('paEmail').value.trim();
     var strategy = document.getElementById('paSplitValue').value.trim();
     var term = document.getElementById('paTerm').value.trim();
-    if (!coopKind) { showToast('请选择合作类型', 'err'); return; }
     if (!coopType) { showToast('请选择合同模板', 'err'); return; }
     if (!contractNo) { showToast('请输入合同编号', 'err'); return; }
     if (!contact) { showToast('请输入联系人', 'err'); return; }
@@ -2745,7 +2737,7 @@ var DEMO_ACCOUNTS = [
     if (SPLIT_POLICIES.indexOf(strategy) === -1) { showToast('请从下拉列表中选择分成策略', 'err'); return; }
     if (!term) { showToast('请输入合作期限', 'err'); return; }
 
-    // 记录甲方信息到对应合同
+    // 记录甲方信息到对应合同（合作类型保持 C 端用户的选择，不覆盖）
     var info = {
       contractNo: contractNo,
       contact: contact, phone: phone, email: email,
@@ -2758,9 +2750,9 @@ var DEMO_ACCOUNTS = [
       if (c) {
         c.partyAInfo = info;
         c.coopType = coopType;
-        c.coopKind = coopKind;
         // 成品剧不需要制作团队，清空团队信息
-        if (coopKind !== '承制剧') c.crew = emptyCrew();
+        if (c.coopKind !== '承制剧') c.crew = emptyCrew();
+
       }
     });
 
@@ -2971,13 +2963,11 @@ var DEMO_ACCOUNTS = [
     b.asset = { name: '吴凯', idNo: '330104199409276613' };
   })();
 
-  // 合作类型下拉（审核通过 / 手动上传两个弹窗共用同一枚举）
-  ['paCoopKind', 'muCoopKind'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.innerHTML = '<option value="">请选择合作类型</option>' +
-      COOP_KINDS.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
-  });
-  // 合同模板下拉：初始为空，选定合作类型后再填充
+  // 合作类型下拉：仅「手动上传」需要选择；「审核通过」沿用 C 端用户选择的合作类型
+  var muKindSel = document.getElementById('muCoopKind');
+  if (muKindSel) muKindSel.innerHTML = '<option value="">请选择合作类型</option>' +
+    COOP_KINDS.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+  // 合同模板下拉：初始为空，选定合作类型（或已有合同类型）后再填充
   fillTplOptions('paCoopType', '');
   fillTplOptions('muCoopType', '');
   var filterKind = document.getElementById('searchKind');

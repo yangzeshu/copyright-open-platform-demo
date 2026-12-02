@@ -2135,7 +2135,6 @@ function viewContract(no) {
 
     var html = '';
     html += fieldRow(t('合作类型'), c.coopKind || '—');
-    html += fieldRow(t('合同模板'), c.coopDisplay || c.coopType || '—');
     html += fieldRow(t('商务'), c.business || '—');
     c.partyB.forEach(function (f) { html += fieldRow(f.label, f.value); });
     var crew = c.crew || {};
@@ -2172,21 +2171,21 @@ function viewContract(no) {
     }
 
     html += '<div class="form-item">' +
-      '<label class="form-label">' + t('商务') + '<span class="req">*</span></label>' +
-      '<select class="form-input" id="fillBusiness">' +
-        '<option value="">' + t('请选择商务') + '</option>' +
-        BUSINESS_LIST.map(function (v) {
-          return '<option value="' + v + '"' + (c.business === v ? ' selected' : '') + '>' + v + '</option>';
-        }).join('') +
-      '</select>' +
-    '</div>';
-
-    html += '<div class="form-item">' +
       '<label class="form-label">' + t('合作类型') + '<span class="req">*</span></label>' +
       '<select class="form-input" id="fillCoopKind" onchange="onFillKindChange()">' +
         '<option value="">' + t('请选择合作类型') + '</option>' +
         COOP_KINDS.map(function (v) {
           return '<option value="' + v + '"' + (c.coopKind === v ? ' selected' : '') + '>' + v + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>';
+
+    html += '<div class="form-item">' +
+      '<label class="form-label">' + t('商务') + '<span class="req">*</span></label>' +
+      '<select class="form-input" id="fillBusiness">' +
+        '<option value="">' + t('请选择商务') + '</option>' +
+        BUSINESS_LIST.map(function (v) {
+          return '<option value="' + v + '"' + (c.business === v ? ' selected' : '') + '>' + v + '</option>';
         }).join('') +
       '</select>' +
     '</div>';

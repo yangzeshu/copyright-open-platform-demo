@@ -565,7 +565,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   <div class="content">
     <div class="page-head">
       <div class="page-title">合同模板配置</div>
-      <div class="page-desc">维护合同模板：模板名称、外显名称、可用团队、三方模板 ID 与合作类型；停用后不再参与合同选择</div>
+      <div class="page-desc">维护合同模板：模板名称、合作类型、可用团队与三方模板 ID；停用后不再参与合同选择</div>
     </div>
 
     <div class="card">
@@ -577,8 +577,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
               <input type="text" class="ant-input" id="searchName" placeholder="请输入模板名称" style="width:230px">
             </div>
             <div class="search-item">
-              <label>外显名称</label>
-              <input type="text" class="ant-input" id="searchDisplay" placeholder="请输入外显名称" style="width:210px">
+              <label>合作类型</label>
+              <select class="ant-input" id="searchContent" style="width:130px">
+                <option value="">全部</option>
+              </select>
             </div>
             <div class="search-item">
               <label>可用团队</label>
@@ -589,12 +591,6 @@ textarea.form-input { resize: vertical; min-height: 90px; }
             <div class="search-item">
               <label>三方模板ID</label>
               <input type="text" class="ant-input" id="searchTpl" placeholder="请输入三方模板ID" style="width:260px">
-            </div>
-            <div class="search-item">
-              <label>合作类型</label>
-              <select class="ant-input" id="searchContent" style="width:130px">
-                <option value="">全部</option>
-              </select>
             </div>
             <div class="search-item">
               <label>状态</label>
@@ -621,11 +617,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
           <thead>
             <tr>
               <th style="width:74px">配置ID</th>
-              <th style="width:159px;white-space:normal">模板名称</th>
-              <th style="width:159px;white-space:normal">外显名称</th>
-              <th style="width:146px;white-space:normal">可用团队</th>
-              <th style="width:250px">三方模板ID</th>
+              <th style="width:210px;white-space:normal">模板名称</th>
               <th style="width:146px;white-space:normal">合作类型</th>
+              <th style="width:190px;white-space:normal">可用团队</th>
+              <th style="width:322px">三方模板ID</th>
               <th style="width:102px">状态</th>
               <th style="width:64px">操作</th>
             </tr>
@@ -652,8 +647,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <input type="text" class="ant-input" id="ctName" placeholder="请输入模板名称" maxlength="100" style="width:100%">
       </div>
       <div class="form-item">
-        <label class="form-label">外显名称</label>
-        <input type="text" class="ant-input" id="ctDisplay" placeholder="留空则与模板名称一致" maxlength="100" style="width:100%">
+        <label class="form-label">合作类型</label>
+        <select class="ant-input" id="ctContent" style="width:100%">
+          <option value="">请选择合作类型</option>
+        </select>
       </div>
       <div class="form-item">
         <label class="form-label">可用团队</label>
@@ -665,15 +662,9 @@ textarea.form-input { resize: vertical; min-height: 90px; }
           <div class="ms-panel" id="ctTeamPanel"></div>
         </div>
       </div>
-      <div class="form-item">
+      <div class="form-item" style="margin-bottom:0">
         <label class="form-label">三方模板ID</label>
         <input type="text" class="ant-input" id="ctTpl" placeholder="请输入三方模板ID" maxlength="64" style="width:100%">
-      </div>
-      <div class="form-item" style="margin-bottom:0">
-        <label class="form-label">合作类型</label>
-        <select class="ant-input" id="ctContent" style="width:100%">
-          <option value="">请选择合作类型</option>
-        </select>
       </div>
     </div>
     <div class="modal-foot">
@@ -840,14 +831,12 @@ document.addEventListener('click', function (e) {
   // ===================== 列表 =====================
   function filteredList() {
     var name = document.getElementById('searchName').value.trim();
-    var display = document.getElementById('searchDisplay').value.trim();
     var team = document.getElementById('searchTeam').value;
     var tpl = document.getElementById('searchTpl').value.trim();
     var kind = document.getElementById('searchContent').value;
     var status = document.getElementById('searchStatus').value;
     return DEMO_COOP.filter(function (c) {
       if (name && c.name.indexOf(name) === -1) return false;
-      if (display && (c.display || c.name).indexOf(display) === -1) return false;
       if (team && (c.teams || []).indexOf(team) === -1) return false;
       if (tpl && c.tplId.indexOf(tpl) === -1) return false;
       if (kind && c.kind !== kind) return false;
@@ -864,16 +853,15 @@ document.addEventListener('click', function (e) {
 
     var tbody = document.getElementById('coopList');
     if (pageList.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-text">暂无合同模板</div></div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-text">暂无合同模板</div></div></td></tr>';
     } else {
       tbody.innerHTML = pageList.map(function (c) {
         return '<tr>' +
           '<td class="mono">' + c.id + '</td>' +
           '<td style="text-align:left;white-space:normal">' + c.name + '</td>' +
-          '<td style="text-align:left;white-space:normal">' + (c.display || c.name) + '</td>' +
+          '<td>' + (c.kind || '—') + '</td>' +
           '<td>' + ((c.teams || []).join('、') || '—') + '</td>' +
           '<td class="mono text-2">' + c.tplId + '</td>' +
-          '<td>' + (c.kind || '—') + '</td>' +
           '<td><label class="switch"><input type="checkbox"' + (c.status === '启用' ? ' checked' : '') +
             ' onchange="toggleStatus(\'' + c.id + '\')"><span class="slider"></span></label>' +
             '<span class="switch-text">' + c.status + '</span></td>' +
@@ -906,7 +894,6 @@ document.addEventListener('click', function (e) {
 
   function resetSearch() {
     document.getElementById('searchName').value = '';
-    document.getElementById('searchDisplay').value = '';
     document.getElementById('searchTeam').value = '';
     document.getElementById('searchTpl').value = '';
     document.getElementById('searchContent').value = '';
@@ -961,7 +948,6 @@ document.addEventListener('click', function (e) {
     msTeams = [];
     document.getElementById('coopTitle').textContent = '新建合同模板';
     document.getElementById('ctName').value = '';
-    document.getElementById('ctDisplay').value = '';
     document.getElementById('ctTpl').value = '';
     document.getElementById('ctContent').value = '';
     renderTeams();
@@ -975,7 +961,6 @@ document.addEventListener('click', function (e) {
     msTeams = (c.teams || []).slice();
     document.getElementById('coopTitle').textContent = '编辑合同模板';
     document.getElementById('ctName').value = c.name;
-    document.getElementById('ctDisplay').value = c.display || c.name;
     document.getElementById('ctTpl').value = c.tplId;
     document.getElementById('ctContent').value = c.kind || '';
     renderTeams();
@@ -984,22 +969,21 @@ document.addEventListener('click', function (e) {
 
   function saveCoop() {
     var name = document.getElementById('ctName').value.trim();
-    if (!name) { showToast('请输入合作名称', 'err'); return; }
+    if (!name) { showToast('请输入模板名称', 'err'); return; }
     var rec = {
       name: name,
-      display: document.getElementById('ctDisplay').value.trim() || name,
       teams: msTeams.slice(),
       tplId: document.getElementById('ctTpl').value.trim(),
       kind: document.getElementById('ctContent').value
     };
     if (editId) {
       var c = DEMO_COOP.filter(function (x) { return x.id === editId; })[0];
-      c.name = rec.name; c.display = rec.display; c.teams = rec.teams; c.tplId = rec.tplId; c.kind = rec.kind;
+      c.name = rec.name; c.teams = rec.teams; c.tplId = rec.tplId; c.kind = rec.kind;
       showToast('已保存修改', 'ok');
     } else {
       var maxId = 1000;
       DEMO_COOP.forEach(function (x) { maxId = Math.max(maxId, parseInt(String(x.id).replace(/\D/g, ''), 10) || 0); });
-      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, display: rec.display, teams: rec.teams, tplId: rec.tplId, kind: rec.kind, status: '启用' });
+      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, teams: rec.teams, tplId: rec.tplId, kind: rec.kind, status: '启用' });
       currentPage = 1;
       showToast('已新建合同模板', 'ok');
     }
