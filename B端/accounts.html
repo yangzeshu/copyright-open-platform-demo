@@ -454,6 +454,25 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   .sidebar { display: none; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+  /* ===== 商务多选下拉 ===== */
+  .ms-wrap { position: relative; }
+  .ms-box { width: 100%; box-sizing: border-box; min-height: 32px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    padding: 4px 30px 4px 10px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; cursor: pointer; position: relative; }
+  .ms-box:hover { border-color: var(--brand); }
+  .ms-ph { color: #bfbfbf; font-size: 13px; }
+  .ms-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; background: #fafafa; border: 1px solid #e2e5ea; border-radius: 4px; font-size: 12px; color: var(--text-2); }
+  .ms-x { color: #999; cursor: pointer; }
+  .ms-x:hover { color: var(--brand); }
+  .ms-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); display: flex; }
+  .ms-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60; background: #fff; border: 1px solid var(--border-strong);
+    border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.1); display: none; padding: 4px 0; }
+  .ms-panel.show { display: block; }
+  .ms-opt { padding: 8px 12px; font-size: 13px; color: var(--text-2); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .ms-opt:hover { background: #fafbfc; }
+  .ms-opt.checked { color: var(--brand); background: var(--brand-weak); }
+  .ms-check { visibility: hidden; font-size: 12px; }
+  .ms-opt.checked .ms-check { visibility: visible; }
 </style>
 <style>
   .page-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
@@ -490,6 +509,8 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   .account-cell:hover .cell-main { text-decoration: underline; }
 
   .table-wrap { overflow-x: auto; }
+  /* 多商务后列宽不够，固定总宽改为横向滚动，避免文字折行 */
+  #subjectTable { width: 1500px; table-layout: fixed; }
   .table { min-width: 1180px; }
 
   .cert-block { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
@@ -618,7 +639,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       </div>
 
       <div class="table-wrap">
-        <table class="table">
+        <table class="table" id="subjectTable">
           <thead id="tableHead"></thead>
           <tbody id="accountList"></tbody>
         </table>
@@ -671,13 +692,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     </div>
     <div class="modal-body">
       <div class="form-item" style="margin-bottom:0">
-        <label class="form-label">商务<span class="req" style="color:var(--danger);margin-left:2px">*</span></label>
-        <div class="autocomplete">
-          <input type="text" class="ant-input" id="bizEditInput" placeholder="请选择或输入商务" autocomplete="off" style="width:100%"
-            oninput="acInput('bizEditInput','bizEditPanel','bizEditValue', BUSINESS_LIST, '无匹配的商务')"
-            onfocus="acInput('bizEditInput','bizEditPanel','bizEditValue', BUSINESS_LIST, '无匹配的商务')">
-          <input type="hidden" id="bizEditValue" value="">
-          <div class="ac-panel" id="bizEditPanel"></div>
+        <label class="form-label">商务<span class="req" style="color:var(--danger);margin-left:2px">*</span><span style="font-weight:400;color:var(--text-3);font-size:12px;margin-left:6px">可多选</span></label>
+        <div class="ms-wrap" id="bizMsWrap">
+          <div class="ms-box" id="bizMsBox" onclick="toggleBizMs(event)">
+            <span class="ms-ph" id="bizMsText">请选择商务</span>
+            <span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="ms-panel" id="bizMsPanel"></div>
         </div>
       </div>
     </div>
@@ -1605,7 +1626,8 @@ function renderSidebar(active) {
     { key: 'strategies', label: '分成策略', href: 'strategies.html' },
     { key: 'earnings', label: '收益明细', href: 'earnings.html' },
     { key: 'config', label: '系统配置', sub: [
-        { key: 'personnel', label: '人员配置', href: 'personnel.html' }
+        { key: 'personnel', label: '人员配置', href: 'personnel.html' },
+        { key: 'cooptypes', label: '合同模板配置', href: 'cooptypes.html' }
       ] }
   ];
   var html = '<div class="sidebar">';
@@ -1855,7 +1877,7 @@ var DEMO_SUBJECTS = [
       bankEn: 'Industrial and Commercial Bank of China, Hangzhou Branch',
       companyAddrEn: 'No.100, Wensan Road, Xihu District, Hangzhou, China',
       bankAddrEn: 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China',
-      swift: 'ICBKCNBJHZP', business: '枥文'
+      swift: 'ICBKCNBJHZP', business: '枥文', businesses: ['枥文', '禾呈']
     },
     exclusiveRate: '30', nonExclusiveRate: '20'
   },
@@ -1870,7 +1892,7 @@ var DEMO_SUBJECTS = [
       bankEn: 'China Merchants Bank, Hangzhou Branch',
       companyAddrEn: 'No.88, Wener Road, Xihu District, Hangzhou, China',
       bankAddrEn: 'No.88, Wener Road, Xihu District, Hangzhou, China',
-      swift: 'CMBCCNBS', business: '冰雨'
+      swift: 'CMBCCNBS', business: '冰雨', businesses: ['冰雨', '芋头', '大料']
     },
     exclusiveRate: '', nonExclusiveRate: ''
   },
@@ -1885,7 +1907,7 @@ var DEMO_SUBJECTS = [
       bankEn: 'China Merchants Bank, Hangzhou Branch',
       companyAddrEn: 'No.969, Wenyi West Road, Yuhang District, Hangzhou, China',
       bankAddrEn: 'No.969, Wenyi West Road, Yuhang District, Hangzhou, China',
-      swift: 'CMBCCNBS', business: '芋头'
+      swift: 'CMBCCNBS', business: '芋头', businesses: ['芋头']
     },
     exclusiveRate: '', nonExclusiveRate: ''
   },
@@ -1901,7 +1923,7 @@ var DEMO_SUBJECTS = [
       bankEn: 'China Construction Bank, Hangzhou Branch',
       companyAddrEn: 'No.100, Moganshan Road, Gongshu District, Hangzhou, China',
       bankAddrEn: 'No.100, Moganshan Road, Gongshu District, Hangzhou, China',
-      swift: 'PCBCCNBJ', business: '冰雨'
+      swift: 'PCBCCNBJ', business: '冰雨', businesses: ['冰雨', '泰瑞']
     },
     exclusiveRate: '', nonExclusiveRate: ''
   },
@@ -1916,7 +1938,7 @@ var DEMO_SUBJECTS = [
       bankEn: 'Bank of China, Hangzhou Branch',
       companyAddrEn: 'No.100, Shixin North Road, Xiaoshan District, Hangzhou, China',
       bankAddrEn: 'No.100, Shixin North Road, Xiaoshan District, Hangzhou, China',
-      swift: 'BKCHCNBJ', business: '泰瑞'
+      swift: 'BKCHCNBJ', business: '泰瑞', businesses: ['泰瑞']
     },
     exclusiveRate: '28', nonExclusiveRate: '18'
   }
@@ -1992,7 +2014,7 @@ var DEMO_SUBJECTS = [
       if (subjectName && s.subjectName.indexOf(subjectName) === -1) return false;
       if (email && a.email.indexOf(email) === -1) return false;
       if (phone && a.phone.indexOf(phone) === -1) return false;
-      if (business && s.cert.business !== business) return false;
+      if (business && (s.cert.businesses || [s.cert.business]).indexOf(business) === -1) return false;
       if (VIEW === 'all') {
         if (selectedStatus.length > 0 && selectedStatus.indexOf(s.certStatus) === -1) return false;
         if (reviewer && s.reviewer !== reviewer) return false;
@@ -2024,7 +2046,7 @@ var DEMO_SUBJECTS = [
   }
 
   function renderHead() {
-    var cols = [['', '40px'], ['主体', '210px'], ['所属账号', '165px'], ['手机号', '130px'], ['邮箱', '150px'], ['商务', '90px'], ['注册时间', '160px'], ['认证状态', '110px'], ['审核人', '80px'], ['提交认证时间', '160px'], ['审核时间', '160px'], ['操作', '160px']];
+    var cols = [['', '36px'], ['主体', '170px'], ['所属账号', '140px'], ['手机号', '115px'], ['邮箱', '140px'], ['商务', '130px'], ['注册时间', '150px'], ['认证状态', '90px'], ['审核人', '70px'], ['提交认证时间', '150px'], ['审核时间', '150px'], ['操作', '159px']];
     document.getElementById('tableHead').innerHTML = '<tr>' + cols.map(function (c) {
       if (c[0] === '') return '<th class="cb-col sticky-l" style="width:' + c[1] + '"><input type="checkbox" id="checkAll" onchange="toggleCheckAll()"></th>';
       if (c[0] === '主体') return '<th class="sticky-l2" style="width:' + c[1] + '">' + c[0] + '</th>';
@@ -2073,7 +2095,7 @@ var DEMO_SUBJECTS = [
         '<td>' + accountCell + '</td>' +
         '<td class="mono text-2">' + a.phone + '</td>' +
         '<td class="text-2 mono">' + a.email + '</td>' +
-        '<td>' + (s.cert.business || '—') + '</td>' +
+        '<td style="white-space:nowrap">' + ((s.cert.businesses || [s.cert.business]).join('、') || '—') + '</td>' +
         '<td class="mono text-2">' + (a.registerTime || '—') + '</td>';
       if (VIEW === 'all') {
         row += '<td>' + certStatusCell(s) + '</td>' +
@@ -2181,26 +2203,64 @@ var DEMO_SUBJECTS = [
 
   // ========== 编辑商务（列表所有数据可用；仅商务，可输入匹配的单选下拉） ==========
   var bizEditSubjectId = null;
+  var bizPicked = [];
+
+  function renderBizMs() {
+    var box = document.getElementById('bizMsBox');
+    var panel = document.getElementById('bizMsPanel');
+    var arrow = '<span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    if (!bizPicked.length) {
+      box.innerHTML = '<span class="ms-ph">请选择商务</span>' + arrow;
+    } else {
+      box.innerHTML = bizPicked.map(function (b) {
+        return '<span class="ms-tag">' + b + '<span class="ms-x" onclick="removeBiz(\'' + b + '\', event)">×</span></span>';
+      }).join('') + arrow;
+    }
+    panel.innerHTML = BUSINESS_LIST.map(function (b) {
+      var on = bizPicked.indexOf(b) !== -1;
+      return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickBiz(\'' + b + '\', event)"><span class="ms-check">✓</span>' + b + '</div>';
+    }).join('');
+  }
+  function toggleBizMs(e) {
+    e.stopPropagation();
+    document.getElementById('bizMsPanel').classList.toggle('show');
+  }
+  function pickBiz(b, e) {
+    e.stopPropagation();
+    var i = bizPicked.indexOf(b);
+    if (i === -1) bizPicked.push(b); else bizPicked.splice(i, 1);
+    renderBizMs();
+  }
+  function removeBiz(b, e) {
+    e.stopPropagation();
+    var i = bizPicked.indexOf(b);
+    if (i !== -1) bizPicked.splice(i, 1);
+    renderBizMs();
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#bizMsWrap')) {
+      var pn = document.getElementById('bizMsPanel');
+      if (pn) pn.classList.remove('show');
+    }
+  });
+
   function openBizEdit(subjectId) {
     var s = findSubject(subjectId);
     if (!s) return;
     bizEditSubjectId = subjectId;
-    var cur = s.cert.business || '';
-    document.getElementById('bizEditInput').value = cur;
-    document.getElementById('bizEditValue').value = cur;
-    document.getElementById('bizEditPanel').classList.remove('show');
+    bizPicked = (s.cert.businesses || [s.cert.business]).filter(Boolean).slice();
+    renderBizMs();
     openModal('bizEditModal');
   }
   function confirmBizEdit() {
     var s = findSubject(bizEditSubjectId);
     if (!s) return;
-    var v = document.getElementById('bizEditInput').value.trim();
-    if (!v) { showToast('请选择商务', 'err'); return; }
-    if (BUSINESS_LIST.indexOf(v) === -1) { showToast('请从下拉列表中选择商务', 'err'); return; }
-    s.cert.business = v;
+    if (!bizPicked.length) { showToast('请至少选择一位商务', 'err'); return; }
+    s.cert.businesses = bizPicked.slice();
+    s.cert.business = bizPicked[0];
     closeModal('bizEditModal');
     renderList();
-    showToast('商务已更新为「' + v + '」', 'ok');
+    showToast('商务已更新为「' + bizPicked.join('、') + '」', 'ok');
   }
   function updateRejectCount() {
     var el = document.getElementById('rejectReasonInput');
@@ -2288,7 +2348,7 @@ var DEMO_SUBJECTS = [
     html += '<div style="font-size:12px;color:var(--text-3);margin:6px 0 4px">主要用于资质认证审核，不会用于后续签约</div>';
     html += certField('国内公司名称', cert.domesticCompanyName);
     html += certField('营业执照', cert.bizLicense ? '<span class="tag tag-gray" style="margin:0">' + cert.bizLicense + '</span>' : '');
-    html += certField('商务', cert.business);
+    html += certField('商务', (cert.businesses || [cert.business]).join('、'));
     html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">海外主体信息</div>';
     html += '<div style="font-size:12px;color:var(--text-3);margin:6px 0 4px">主要用于后续合同签署、收款</div>';
     html += certField('海外公司全称', cert.company);

@@ -594,8 +594,24 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     </div>
 
     <div class="modal-body">
+    <div class="form-item">
+      <label class="form-label"><span>商务</span><span class="req">*</span></label>
+      <select class="form-input" id="signBusiness">
+        <option value="">请选择商务</option>
+      </select>
+    </div>
+
+    <div class="form-item">
+      <label class="form-label"><span>合作类型</span><span class="req">*</span></label>
+      <select class="form-input" id="signCoopKind" onchange="onCoopKindChange()">
+        <option value="">请选择合作类型</option>
+        <option value="承制剧">承制剧</option>
+        <option value="成品剧">成品剧</option>
+      </select>
+    </div>
+
     <div class="form-group-title" style="margin-top:0">签约信息</div>
-    <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">以下信息同步自认证信息，不支持修改</div>
+    <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">以下信息同步自认证信息，如有变更请直接修改</div>
     <div class="form-item">
       <label class="form-label"><span>乙方公司全称</span></label>
       <input class="form-input" id="signCompany" disabled>
@@ -629,8 +645,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <input class="form-input" id="signBank" disabled>
     </div>
 
-    <div class="form-group-title">制作团队</div>
-    <div id="signCrewBlock"></div>
+    <div id="signCrewSection">
+      <div class="form-group-title">制作团队</div>
+      <div id="signCrewBlock"></div>
+    </div>
 
     <label class="agree-check">
       <input type="checkbox" id="signAgree"> <span id="signAgreeText">我已阅读并同意本次授权入驻合同（含合作框架协议、保密协议）的全部条款</span>
@@ -1632,11 +1650,20 @@ document.addEventListener('click', function (e) {
     }
   }
 
-  // 合作类型：付费独家 / 付费非独家 / 免费独家 / 免费非独家（提交时必填，打回重填可改）
-  // 合作类型改由 B 端（审核通过 / 手动上传）选择，C 端不再填写，仅展示
-  var coopType = '付费独家';
+  // 合作类型：承制剧 / 成品剧（表单字段随类型变化：承制剧需填制作团队）
+  var coopType = '微短剧_0补贴';
+  var coopKind = '承制剧';
+  // 商务（主体可配置多个商务，签约时选择其一）
+  var BUSINESS_LIST = ['枥文', '冰雨', '禾呈', '芋头', '泰瑞', '大料'];
+  var signBusiness = '禾呈';
 
   function openSign() {
+    document.getElementById('signCoopKind').value = coopKind || '';
+    onCoopKindChange();
+    var bizSel = document.getElementById('signBusiness');
+    bizSel.innerHTML = '<option value="">请选择商务</option>' +
+      BUSINESS_LIST.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+    bizSel.value = signBusiness || '';
     // 默认读取认证信息填充 8 字段（可修改）
     document.getElementById('signCompany').value = DEMO_USER.company;
     document.getElementById('signContactAddr').value = DEMO_USER.contactAddr;
@@ -1651,7 +1678,19 @@ document.addEventListener('click', function (e) {
     openModal('fillModal');
   }
 
+  function onCoopKindChange() {
+    var kind = document.getElementById('signCoopKind').value;
+    var sec = document.getElementById('signCrewSection');
+    if (sec) sec.style.display = kind === '承制剧' ? '' : 'none';
+  }
+
   function submitContract() {
+    var biz = document.getElementById('signBusiness').value;
+    if (!biz) { showToast(t('请选择商务'), 'err'); return; }
+    signBusiness = biz;
+    var kind = document.getElementById('signCoopKind').value;
+    if (!kind) { showToast(t('请选择合作类型'), 'err'); return; }
+    coopKind = kind;
     // 收集 8 字段（demo 不校验必填，直接提交）
     SIGN_PARTYB.company = document.getElementById('signCompany').value.trim() || SIGN_PARTYB.company;
     SIGN_PARTYB.contactAddr = document.getElementById('signContactAddr').value.trim() || SIGN_PARTYB.contactAddr;
@@ -1661,7 +1700,12 @@ document.addEventListener('click', function (e) {
     SIGN_PARTYB.bankName = document.getElementById('signBankName').value.trim() || SIGN_PARTYB.bankName;
     SIGN_PARTYB.bankAccount = document.getElementById('signBankAccount').value.trim() || SIGN_PARTYB.bankAccount;
     SIGN_PARTYB.bankEn = document.getElementById('signBank').value.trim() || SIGN_PARTYB.bankEn;
-    collectCrew();
+    if (kind === '承制剧') {
+      collectCrew();
+    } else {
+      // 成品剧不需要制作团队，清空团队信息
+      CREW_DEF.forEach(function (c) { SIGN_CREW[c.key] = { name: '', idNo: '' }; });
+    }
     closeModal('fillModal');
     contractState = 'generating';
     document.getElementById('heroSignBtn').style.display = 'none';
@@ -1770,13 +1814,17 @@ document.addEventListener('click', function (e) {
   // 信息查看（仅展示乙方信息，不展示模块标题）
   function viewContractInfo() {
     var html = '';
-    html += fieldRow(t('合作类型'), coopType || '—');
+    html += fieldRow(t('合作类型'), coopKind || '—');
+    html += fieldRow(t('合同模板'), coopType || '—');
+    html += fieldRow(t('商务'), signBusiness || '—');
     SIGN_FIELDS.forEach(function (f) { html += fieldRow(f.label, SIGN_PARTYB[f.key]); });
-    CREW_DEF.forEach(function (c) {
-      var v = SIGN_CREW[c.key] || {};
-      var txt = (v.name || v.idNo) ? ((v.name || '—') + (v.idNo ? '　证件：' + v.idNo : '')) : '—';
-      html += fieldRow(c.label, txt);
-    });
+    if (coopKind === '承制剧') {
+      CREW_DEF.forEach(function (c) {
+        var v = SIGN_CREW[c.key] || {};
+        var txt = (v.name || v.idNo) ? ((v.name || '—') + (v.idNo ? '　证件：' + v.idNo : '')) : '—';
+        html += fieldRow(c.label, txt);
+      });
+    }
     document.getElementById('infoBody').innerHTML = html;
     openModal('infoModal');
   }

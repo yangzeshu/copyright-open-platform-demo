@@ -655,7 +655,7 @@ select.form-input { height: 40px; cursor: pointer; }
       </div>
 
       <div class="list-bar">
-        <button class="btn btn-primary" onclick="openApply()">短剧合作合同申请</button>
+        <button class="btn btn-primary" onclick="startContract()">发起合同</button>
       </div>
 
       <table class="table">
@@ -1300,7 +1300,7 @@ function pb(company, addr, contact, phone, email, bankName, bankAccount, bankEn)
 
 var DEMO_CONTRACTS = [
   {
-    no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], status: 'generating', coopType: '付费非独家',
+    no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], status: 'generating', coopType: '微短剧_分成+60%算力补贴+1500激励', coopDisplay: '微短剧_分成+60%算力补贴+1500激励', coopKind: '承制剧', business: '禾呈',
     accountName: '新锐工作室', accountId: '1002',
     generateTime: '2026-09-11 09:00:00', signTime: '',
     reviewer: '', reviewStage: 'unclaimed', reviewTime: '',
@@ -1308,7 +1308,7 @@ var DEMO_CONTRACTS = [
     exclusiveRate: '25', nonExclusiveRate: '15', refillReason: ''
   },
   {
-    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], status: 'refill', coopType: '免费独家',
+    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], status: 'refill', coopType: '微短剧_0补贴', coopDisplay: '微短剧_0补贴', coopKind: '承制剧', business: '冰雨',
     accountName: '梦工厂传媒', accountId: '1004',
     generateTime: '2026-09-05 11:30:00', signTime: '',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-06 10:00:00',
@@ -1316,7 +1316,7 @@ var DEMO_CONTRACTS = [
     exclusiveRate: '28', nonExclusiveRate: '18', refillReason: '合同信息有误，请核对后重新提交'
   },
   {
-    no: 'HT202609-004', company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: ['framework', 'nda'], status: 'pending', coopType: '付费独家',
+    no: 'HT202609-004', company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: ['framework', 'nda'], status: 'pending', coopType: '微短剧_5000承制费+分成+60%算力补贴', coopDisplay: '微短剧_5000承制费+分成+60%算力补贴', coopKind: '承制剧', business: '泰瑞',
     accountName: '光影工场', accountId: '1001',
     generateTime: '2026-09-10 14:00:00', signTime: '',
     reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-09-10 16:00:00',
@@ -1324,59 +1324,12 @@ var DEMO_CONTRACTS = [
     exclusiveRate: '30', nonExclusiveRate: '20', refillReason: ''
   },
   {
-    no: 'HT202609-005', company: 'Hangzhou Zhuiguang Culture Media Co., Ltd.', docs: ['framework', 'nda'], status: 'done', coopType: '免费非独家',
+    no: 'HT202609-005', company: 'Hangzhou Zhuiguang Culture Media Co., Ltd.', docs: ['framework', 'nda'], status: 'done', coopType: '成品剧_分成', coopDisplay: '成品剧_分成', coopKind: '成品剧', business: '大料',
     accountName: '追光者', accountId: '1003',
     generateTime: '2026-09-01 09:00:00', signTime: '2026-09-07 10:05:58',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-01 15:00:00',
     partyB: pb('Hangzhou Zhuiguang Culture Media Co., Ltd.', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'Hangzhou Zhuiguang Culture Media Co., Ltd.', '6217000000000000', 'China Construction Bank, Hangzhou Branch'),
     exclusiveRate: '30', nonExclusiveRate: '20', refillReason: ''
-  },
-  // ===== 短剧合作确认单（新类型演示数据） =====
-  {
-    no: 'HT202611-011', name: '盛夏心动、逆光告白等2部短剧合作确认单', type: 'confirm',
-    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'generating', coopType: '',
-    accountName: '光影工场', accountId: '1001',
-    generateTime: '2026-11-28 10:12:00', signTime: '',
-    reviewer: '', reviewStage: '', reviewTime: '',
-    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
-    dramas: [
-      { book: 'B20260010231', name: '盛夏心动', type: '都市情感', episodes: '80', duration: '160 分钟', start: '2026-12-01', sample: '2026-12-20', finish: '2027-01-15' },
-      { book: 'B20260010245', name: '逆光告白', type: '校园青春', episodes: '60', duration: '120 分钟', start: '2026-12-05', sample: '2026-12-25', finish: '2027-01-20' }
-    ],
-    idFront: '身份证正面.jpg', idBack: '身份证反面.jpg',
-    auxTool: 'AI 查重工具 v2', keyElements: '剧名、人物形象、配乐均已取得原始权利人授权',
-    exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
-  },
-  {
-    no: 'HT202611-012', name: '深海回声等3部短剧合作确认单', type: 'confirm',
-    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'refill', coopType: '',
-    accountName: '光影工场', accountId: '1001',
-    generateTime: '2026-11-26 15:40:00', signTime: '',
-    reviewer: '冰雨', reviewStage: '', reviewTime: '2026-11-27 09:20:00',
-    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
-    dramas: [
-      { book: 'B20260010302', name: '深海回声', type: '悬疑推理', episodes: '72', duration: '144 分钟', start: '2026-12-10', sample: '2026-12-30', finish: '2027-02-01' },
-      { book: 'B20260010311', name: '长夜将至', type: '古装权谋', episodes: '90', duration: '180 分钟', start: '2026-12-15', sample: '2027-01-05', finish: '2027-02-10' },
-      { book: 'B20260010318', name: '雾中灯塔', type: '都市悬疑', episodes: '64', duration: '128 分钟', start: '2026-12-18', sample: '2027-01-08', finish: '2027-02-15' }
-    ],
-    idFront: '身份证正面.jpg', idBack: '',
-    auxTool: '', keyElements: '',
-    exclusiveRate: '', nonExclusiveRate: '',
-    refillReason: '第 2 部短剧《长夜将至》的短剧名称与剧本名称不一致，请核对后重新提交'
-  },
-  {
-    no: 'HT202610-008', name: '豪门医女等1部短剧合作确认单', type: 'confirm',
-    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', docs: [], status: 'done', coopType: '',
-    accountName: '光影工场', accountId: '1001',
-    generateTime: '2026-10-18 11:00:00', signTime: '2026-10-22 16:35:12',
-    reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-10-19 10:00:00',
-    partyB: pb('Hangzhou Guangying Yinghua Culture Media Co., Ltd.', '杭州市西湖区文三路100号', '张伟', '13812346688', 'zhangwei@163.com', '', '', ''),
-    dramas: [
-      { book: 'B20260010088', name: '豪门医女', type: '都市情感', episodes: '70', duration: '140 分钟', start: '2026-10-25', sample: '2026-11-10', finish: '2026-12-01' }
-    ],
-    idFront: '身份证正面.jpg', idBack: '身份证反面.jpg',
-    auxTool: '人工复核', keyElements: '剧名、人物形象',
-    exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
   }
 ];
 
@@ -1712,10 +1665,37 @@ document.addEventListener('click', function (e) {
 
   function findContract(no) { return DEMO_CONTRACTS.find(function (x) { return x.no === no; }); }
 
-  // 合同标题：短剧合作确认单用生成名称，授权入驻合同沿用「主体 + 类型」
+  // 合同标题：{主体名称}_{合作类型}授权入驻合同
   function contractTitle(c) {
-    if (c.name) return c.name;
-    return c.company + ' 授权入驻合同';
+    if (c.type === 'confirm' && c.name) return c.name;
+    return c.company + '_' + (c.coopKind || '') + '授权入驻合同';
+  }
+
+  // 合作类型（承制剧 / 成品剧）
+  var COOP_KINDS = ['承制剧', '成品剧'];
+
+  // 商务（C 端填写时选择）
+  var BUSINESS_LIST = ['枥文', '冰雨', '禾呈', '芋头', '泰瑞', '大料'];
+
+  // 发起合同：新建一条待填写的合同，直接打开填写弹窗（流程同「合同信息重填」）
+  function startContract() {
+    var no = nextApplyNo();
+    DEMO_CONTRACTS.unshift({
+      no: no,
+      name: '',
+      type: 'auth',
+      company: DEMO_USER.company,
+      docs: [],
+      status: 'refill',
+      coopType: '', coopDisplay: '', coopKind: '', business: '',
+      generateTime: '', signTime: '',
+      reviewer: '', reviewStage: '', reviewTime: '',
+      partyB: pb(DEMO_USER.company, DEMO_USER.companyAddr || '', DEMO_USER.contact, DEMO_USER.contactPhone, DEMO_USER.email, '', '', ''),
+      crew: emptyCrew(),
+      exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
+    });
+    renderList();
+    openFill(no);
   }
 
   // ========== 短剧合作合同申请 ==========
@@ -2060,7 +2040,7 @@ document.addEventListener('click', function (e) {
 
   // ========== 状态单元格 ==========
   function renderStatusCell(c) {
-    if (c.status === 'refill') {
+    if (c.status === 'refill' && c.refillReason) {
       return '<div class="status-cell">' + contractStatusTag(c.status) +
         '<span class="reason-link" onclick="viewRefillReason(\'' + c.no + '\')">' + t('查看原因') + '</span></div>';
     }
@@ -2154,14 +2134,18 @@ function viewContract(no) {
     }
 
     var html = '';
-    html += fieldRow(t('合作类型'), c.coopType || '—');
+    html += fieldRow(t('合作类型'), c.coopKind || '—');
+    html += fieldRow(t('合同模板'), c.coopDisplay || c.coopType || '—');
+    html += fieldRow(t('商务'), c.business || '—');
     c.partyB.forEach(function (f) { html += fieldRow(f.label, f.value); });
     var crew = c.crew || {};
-    CREW_DEF.forEach(function (k) {
-      var v = crew[k.key] || {};
-      var txt = (v.name || v.idNo) ? ((v.name || '—') + (v.idNo ? '　证件：' + v.idNo : '')) : '—';
-      html += fieldRow(t(k.label), txt);
-    });
+    if ((c.coopKind || '') === '承制剧') {
+      CREW_DEF.forEach(function (k) {
+        var v = crew[k.key] || {};
+        var txt = (v.name || v.idNo) ? ((v.name || '—') + (v.idNo ? '　证件：' + v.idNo : '')) : '—';
+        html += fieldRow(t(k.label), txt);
+      });
+    }
     document.getElementById('viewModalBody').innerHTML = html;
     openModal('viewModal');
   }
@@ -2174,7 +2158,7 @@ function viewContract(no) {
     openModal('reasonModal');
   }
 
-  // ========== 合同信息填写（仅乙方信息，读取自认证信息、不支持修改） ==========
+  // ========== 合同信息填写 / 发起合同（表单随「合作类型」变化，与工作台发起一致） ==========
   function openFill(no) {
     currentNo = no;
     var c = findContract(no);
@@ -2187,45 +2171,97 @@ function viewContract(no) {
         '<div>' + t('合同信息重填原因') + '：' + c.refillReason + '</div></div>';
     }
 
-    html += '<div style="font-size:12px;color:var(--text-3);margin:14px 0 14px">以下信息同步自认证信息，不支持修改</div>';
+    html += '<div class="form-item">' +
+      '<label class="form-label">' + t('商务') + '<span class="req">*</span></label>' +
+      '<select class="form-input" id="fillBusiness">' +
+        '<option value="">' + t('请选择商务') + '</option>' +
+        BUSINESS_LIST.map(function (v) {
+          return '<option value="' + v + '"' + (c.business === v ? ' selected' : '') + '>' + v + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>';
+
+    html += '<div class="form-item">' +
+      '<label class="form-label">' + t('合作类型') + '<span class="req">*</span></label>' +
+      '<select class="form-input" id="fillCoopKind" onchange="onFillKindChange()">' +
+        '<option value="">' + t('请选择合作类型') + '</option>' +
+        COOP_KINDS.map(function (v) {
+          return '<option value="' + v + '"' + (c.coopKind === v ? ' selected' : '') + '>' + v + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>';
+
+    html += '<div class="form-group-title" style="margin-top:6px">' + t('签约信息') + '</div>';
+    html += '<div style="font-size:12px;color:var(--text-3);margin:0 0 14px">' + t('以下信息同步自认证信息，如有变更请直接修改') + '</div>';
     c.partyB.forEach(function (f, i) {
       html += '<div class="form-item">' +
         '<label class="form-label">' + t(f.label) + '</label>' +
-        '<input class="form-input fill-field" data-index="' + i + '" value="' + (f.value || '') + '" disabled>' +
+        '<input class="form-input fill-field" data-index="' + i + '" value="' + (f.value || '') + '">' +
         '</div>';
     });
 
-    // 制作团队（可填，非必填）
-    var crew = c.crew || {};
-    html += '<div class="form-group-title" style="margin-top:18px">' + t('制作团队') + '</div>';
-    html += CREW_DEF.map(function (k) {
-      var v = crew[k.key] || {};
-      return '<div class="crew-row">' +
-        '<div class="crew-label">' + t(k.label) + '</div>' +
-        '<input class="form-input fill-crew" data-key="' + k.key + '" data-sub="name" placeholder="' + t('姓名') + '" value="' + (v.name || '') + '">' +
-        '<input class="form-input fill-crew" data-key="' + k.key + '" data-sub="idNo" placeholder="' + t('身份证件') + '" value="' + (v.idNo || '') + '">' +
-      '</div>';
-    }).join('');
+    html += '<div id="fillCrewWrap"></div>';
 
     document.getElementById('fillModalBody').innerHTML = html;
+    renderFillCrew(c.coopKind, c.crew);
     openModal('fillModal');
+  }
+
+  // 制作团队：仅「承制剧」需要填写，非必填
+  function renderFillCrew(kind, crew) {
+    var box = document.getElementById('fillCrewWrap');
+    if (!box) return;
+    if (kind !== '承制剧') { box.innerHTML = ''; return; }
+    var v0 = crew || {};
+    box.innerHTML = '<div class="form-group-title" style="margin-top:18px">' + t('制作团队') + '</div>' +
+      CREW_DEF.map(function (k) {
+        var v = v0[k.key] || {};
+        return '<div class="crew-row">' +
+          '<div class="crew-label">' + t(k.label) + '</div>' +
+          '<input class="form-input fill-crew" data-key="' + k.key + '" data-sub="name" placeholder="' + t('姓名') + '" value="' + (v.name || '') + '">' +
+          '<input class="form-input fill-crew" data-key="' + k.key + '" data-sub="idNo" placeholder="' + t('身份证件') + '" value="' + (v.idNo || '') + '">' +
+        '</div>';
+      }).join('');
+  }
+
+  // 合作类型变化：保留已填的团队信息，按新类型重渲染表单字段
+  function onFillKindChange() {
+    var c = findContract(currentNo);
+    if (!c) return;
+    c.crew = c.crew || emptyCrew();
+    document.querySelectorAll('#fillCrewWrap .fill-crew').forEach(function (el) {
+      var k = el.getAttribute('data-key'), sub = el.getAttribute('data-sub');
+      if (!c.crew[k]) c.crew[k] = { name: '', idNo: '' };
+      c.crew[k][sub] = el.value.trim();
+    });
+    renderFillCrew(document.getElementById('fillCoopKind').value, c.crew);
   }
 
   function submitFill() {
     var c = findContract(currentNo);
     if (!c) return;
+    var biz = document.getElementById('fillBusiness').value;
+    if (!biz) { showToast(t('请选择商务'), 'err'); return; }
+    var kind = document.getElementById('fillCoopKind').value;
+    if (!kind) { showToast(t('请选择合作类型'), 'err'); return; }
+    c.business = biz;
+    c.coopKind = kind;
     var fields = document.querySelectorAll('#fillModalBody .fill-field');
     fields.forEach(function (el) {
       var idx = parseInt(el.getAttribute('data-index'), 10);
-      if (c.partyB[idx]) c.partyB[idx].value = el.value.trim() || c.partyB[idx].value;
+      if (c.partyB[idx]) c.partyB[idx].value = el.value.trim();
     });
-    c.crew = c.crew || emptyCrew();
-    var crewInputs = document.querySelectorAll('#fillModalBody .fill-crew');
-    crewInputs.forEach(function (el) {
-      var k = el.getAttribute('data-key'), sub = el.getAttribute('data-sub');
-      if (!c.crew[k]) c.crew[k] = { name: '', idNo: '' };
-      c.crew[k][sub] = el.value.trim();
-    });
+    if (kind === '承制剧') {
+      c.crew = c.crew || emptyCrew();
+      document.querySelectorAll('#fillCrewWrap .fill-crew').forEach(function (el) {
+        var k = el.getAttribute('data-key'), sub = el.getAttribute('data-sub');
+        if (!c.crew[k]) c.crew[k] = { name: '', idNo: '' };
+        c.crew[k][sub] = el.value.trim();
+      });
+    } else {
+      // 成品剧不需要制作团队，清空团队信息
+      c.crew = emptyCrew();
+    }
     c.status = 'generating';
     closeModal('fillModal');
     renderList();
