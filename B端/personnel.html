@@ -630,13 +630,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       </div>
       <div class="form-item">
         <label class="form-label">角色<span class="req">*</span></label>
-        <select class="ant-input" id="editRole" style="width:100%" onchange="syncBizKind('edit')">
+        <select class="ant-input" id="editRole" style="width:100%">
           <option value="">请选择角色</option>
           <option>商务</option>
           <option>商务组长</option>
         </select>
       </div>
-      <div class="form-item" id="editBizKindWrap" style="display:none">
+      <div class="form-item" id="editBizKindWrap">
         <label class="form-label">负责合作类型<span class="req">*</span></label>
         <select class="ant-input" id="editBizKind" style="width:100%">
           <option value="">请选择负责合作类型</option>
@@ -693,13 +693,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       </div>
       <div class="form-item">
         <label class="form-label">角色<span class="req">*</span></label>
-        <select class="ant-input" id="addRole" style="width:100%" onchange="syncBizKind('add')">
+        <select class="ant-input" id="addRole" style="width:100%">
           <option value="">请选择角色</option>
           <option>商务</option>
           <option>商务组长</option>
         </select>
       </div>
-      <div class="form-item" id="addBizKindWrap" style="display:none">
+      <div class="form-item" id="addBizKindWrap">
         <label class="form-label">负责合作类型<span class="req">*</span></label>
         <select class="ant-input" id="addBizKind" style="width:100%">
           <option value="">请选择负责合作类型</option>
@@ -866,7 +866,7 @@ document.addEventListener('click', function (e) {
   // 内部系统同步的用户名单（不能自行创建，只能从这里选）
   var SYNC_USERS = ['枥文', '冰雨', '禾呈', '芋头', '泰瑞', '大料', '陈晨', '李悦', '王浩', '赵敏', '孙倩', '周涛', '林可', '胡杨', '高远', '许静'];
 
-  // 负责合作类型：仅「商务」角色需要填写（必填，单选）
+  // 负责合作类型：新增 / 编辑用户必填（下拉单选）
   var BIZ_KINDS = ['承制剧', '成品剧'];
 
   var DEMO_PERSONNEL = [
@@ -876,8 +876,8 @@ document.addEventListener('click', function (e) {
     { id: 'P1004', name: '芋头', realName: '于涛', phone: '13812340004', email: 'yutou@netshort.com',   role: '商务',     bizKind: '成品剧', group: '冠军团队' },
     { id: 'P1005', name: '泰瑞', realName: '戴瑞', phone: '13812340005', email: 'tairui@netshort.com',  role: '商务',     bizKind: '承制剧', group: '冠军团队' },
     { id: 'P1006', name: '大料', realName: '刘达', phone: '13812340006', email: 'daliao@netshort.com',  role: '商务',     bizKind: '成品剧', group: '冠军团队' },
-    { id: 'P1007', name: '陈晨', realName: '陈晨', phone: '13812340007', email: 'chenchen@netshort.com', role: '商务组长', bizKind: '',       group: '九天团队' },
-    { id: 'P1008', name: '李悦', realName: '李悦', phone: '13812340008', email: 'liyue@netshort.com',   role: '商务组长', bizKind: '',       group: '冠军团队' },
+    { id: 'P1007', name: '陈晨', realName: '陈晨', phone: '13812340007', email: 'chenchen@netshort.com', role: '商务组长', bizKind: '承制剧', group: '九天团队' },
+    { id: 'P1008', name: '李悦', realName: '李悦', phone: '13812340008', email: 'liyue@netshort.com',   role: '商务组长', bizKind: '成品剧', group: '冠军团队' },
     { id: 'P1009', name: '王浩', realName: '王浩', phone: '13812340009', email: 'wanghao@netshort.com', role: '商务',     bizKind: '承制剧', group: '九天团队' },
     { id: 'P1010', name: '赵敏', realName: '赵敏', phone: '13812340010', email: 'zhaomin@netshort.com', role: '商务',     bizKind: '成品剧', group: '九天团队' },
     { id: 'P1011', name: '孙倩', realName: '孙倩', phone: '13812340011', email: 'sunqian@netshort.com', role: '商务',     bizKind: '承制剧', group: '冠军团队' },
@@ -894,17 +894,6 @@ document.addEventListener('click', function (e) {
   }
   function bizKindCell(k) {
     return k ? k : '<span style="color:var(--text-3)">—</span>';
-  }
-
-  // 角色切换：仅「商务」需要选择负责合作类型
-  function syncBizKind(prefix) {
-    var role = document.getElementById(prefix + 'Role').value;
-    var wrap = document.getElementById(prefix + 'BizKindWrap');
-    var sel = document.getElementById(prefix + 'BizKind');
-    if (!wrap || !sel) return;
-    var need = role === '商务';
-    wrap.style.display = need ? '' : 'none';
-    if (!need) sel.value = '';
   }
 
   function filteredList() {
@@ -987,7 +976,6 @@ document.addEventListener('click', function (e) {
     document.getElementById('editEmail').value = p.email || '';
     document.getElementById('editRole').value = p.role;
     document.getElementById('editBizKind').value = p.bizKind || '';
-    syncBizKind('edit');
     document.getElementById('editGroup').value = p.group;
     openModal('editModal');
   }
@@ -1004,10 +992,10 @@ document.addEventListener('click', function (e) {
     if (!phone) { showToast('请输入手机号', 'err'); return; }
     if (!email) { showToast('请输入邮箱', 'err'); return; }
     if (!role) { showToast('请选择角色', 'err'); return; }
-    if (role === '商务' && !bizKind) { showToast('请选择负责合作类型', 'err'); return; }
+    if (!bizKind) { showToast('请选择负责合作类型', 'err'); return; }
     if (!group) { showToast('请选择组别', 'err'); return; }
     p.realName = realName; p.phone = phone; p.email = email;
-    p.role = role; p.bizKind = role === '商务' ? bizKind : ''; p.group = group;
+    p.role = role; p.bizKind = bizKind; p.group = group;
     closeModal('editModal');
     renderList();
     showToast('已保存', 'ok');
@@ -1029,7 +1017,6 @@ document.addEventListener('click', function (e) {
     document.getElementById('addRole').value = '';
     document.getElementById('addBizKind').value = '';
     document.getElementById('addGroup').value = '';
-    syncBizKind('add');
     openModal('addModal');
   }
   function confirmAdd() {
@@ -1046,9 +1033,9 @@ document.addEventListener('click', function (e) {
     if (!phone) { showToast('请输入手机号', 'err'); return; }
     if (!email) { showToast('请输入邮箱', 'err'); return; }
     if (!role) { showToast('请选择角色', 'err'); return; }
-    if (role === '商务' && !bizKind) { showToast('请选择负责合作类型', 'err'); return; }
+    if (!bizKind) { showToast('请选择负责合作类型', 'err'); return; }
     if (!group) { showToast('请选择组别', 'err'); return; }
-    DEMO_PERSONNEL.push({ id: 'P' + (1000 + DEMO_PERSONNEL.length + 1), name: name, realName: realName, phone: phone, email: email, role: role, bizKind: role === '商务' ? bizKind : '', group: group });
+    DEMO_PERSONNEL.push({ id: 'P' + (1000 + DEMO_PERSONNEL.length + 1), name: name, realName: realName, phone: phone, email: email, role: role, bizKind: bizKind, group: group });
     closeModal('addModal');
     renderList();
     showToast('已新增用户「' + name + '」', 'ok');
