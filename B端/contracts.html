@@ -537,6 +537,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   .bd-tpl { width: 100%; border-collapse: collapse; font-size: 13px; }
   .bd-tpl th, .bd-tpl td { border: 1px solid var(--border-strong); padding: 8px 10px; text-align: left; }
   .bd-tpl th { background: #f7f8fa; font-weight: 600; color: var(--text-2); }
+  .bd-tpl th .bd-tpl-tip { display: block; font-weight: 400; font-size: 12px; color: var(--text-3); margin-top: 2px; }
   .bd-hint { font-size: 12px; color: var(--text-3); margin-top: 8px; line-height: 1.7; }
   .file-drop { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px dashed #d9d9d9;
     border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; color: var(--text-3); }
@@ -1029,13 +1030,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <div class="form-item" style="margin-bottom:0">
         <label class="form-label">模板表头</label>
         <table class="bd-tpl">
-          <thead><tr><th style="width:50%">剧本编号</th><th>独立保底金额(美元)</th></tr></thead>
-          <tbody>
-            <tr><td>JB202600123</td><td>12000</td></tr>
-            <tr><td>JB202600124</td><td>8000</td></tr>
-          </tbody>
+          <thead>
+            <tr>
+              <th style="width:38%">剧本编号</th>
+              <th>独立保底金额(美元)<span class="bd-tpl-tip">仅合同为独立保底时生效且必填，单位为美元</span></th>
+            </tr>
+          </thead>
         </table>
-        <div class="bd-hint">提示：独立保底金额仅合同为独立保底时生效且必填，单位为美元。</div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1523,9 +1524,10 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州新锐文化传播有限公司', subjectId: 'SUB1002-01', subjectType: 'company', contactName: '李婷', contactPhone: '15912342211',
     generateTime: '2026-09-11 09:00:00', signTime: '',
     reviewer: '', reviewStage: 'unclaimed', reviewTime: '',
-    partyAInfo: { contractNo: 'FW-2026-0885', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'none', label: '无保底', deduct: 'yes' }, strategy: '制作分成标准A', term: '1 年', submitTime: '2026-09-11 10:00:00' },
+    partyAInfo: { contractNo: 'FW-2026-0885', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'independent', label: '独立保底', deduct: 'yes' }, strategy: '制作分成标准A', term: '1 年', submitTime: '2026-09-11 10:00:00' },
     dramas: [
-      { name: '总裁的隐婚妻', no: 'JB202600123', file: '' }
+      { name: '总裁的隐婚妻', no: 'JB202600123', currency: 'USD', amount: 15000, rate: 1, rateMonth: '', usd: 15000, file: '' },
+      { name: '京都不眠夜', no: 'JB202600128', currency: 'CNY', amount: 100000, rate: 7.235, rateMonth: '2026-11', usd: 13821.7, file: '补充协议（京都不眠夜）.pdf' }
     ],
     partyB: pb('Hangzhou Xinrui Culture Communication Co., Ltd.', '杭州市余杭区文一西路969号', '李婷', '15912342211', 'liting@qq.com', 'Hangzhou Xinrui Culture Communication Co., Ltd.', '6214000022112211', 'China Merchants Bank, Hangzhou Branch'),
     refillReason: ''
@@ -1536,6 +1538,11 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州梦工厂传媒有限公司', subjectId: 'SUB1004-01', subjectType: 'company', contactName: '王芳', contactPhone: '18612349988',
     generateTime: '2026-09-05 11:30:00', signTime: '',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-06 10:00:00',
+    partyAInfo: { contractNo: 'FW-2026-0888', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'independent', label: '独立保底', deduct: 'yes' }, strategy: '剧本分成标准B', term: '1 年', submitTime: '2026-09-05 14:00:00' },
+    dramas: [
+      { name: '我在古代当赘婿', no: 'JB202600129', currency: 'USD', amount: 6000, rate: 1, rateMonth: '', usd: 6000, file: '' },
+      { name: '深渊回声', no: 'JB202600130', currency: 'USD', amount: 9000, rate: 1, rateMonth: '', usd: 9000, file: '补充协议（深渊回声）.pdf' }
+    ],
     partyB: pb('Hangzhou Dreamworks Media Co., Ltd.', '杭州市萧山区市心北路100号', '王芳', '18612349988', 'wangfang@163.com', 'Hangzhou Dreamworks Media Co., Ltd.', '6217000066666666', 'Bank of China, Hangzhou Branch'),
     refillReason: '合同信息有误，请核对后重新提交'
   },
@@ -1559,10 +1566,10 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州追光文化传媒有限公司', subjectId: 'SUB1003-01', subjectType: 'company', contactName: '王小明', contactPhone: '13712343355',
     generateTime: '2026-09-01 09:00:00', signTime: '2026-09-07 10:05:58',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-01 15:00:00',
-    partyAInfo: { contractNo: 'FW-2026-0902', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '季度', deposit: { rule: 'independent', label: '独立保底', deduct: 'no' }, strategy: '剧本分成标准B', term: '1 年', submitTime: '2026-09-01 14:20:00' },
+    partyAInfo: { contractNo: 'FW-2026-0902', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '季度', deposit: { rule: 'none', label: '无保底', deduct: 'no' }, strategy: '剧本分成标准B', term: '1 年', submitTime: '2026-09-01 14:20:00' },
     dramas: [
-      { name: '逆天战神', no: 'JB202600126', currency: 'USD', amount: 12000, rate: 1, rateMonth: '', usd: 12000, file: '补充协议（逆天战神）.pdf' },
-      { name: '豪门千金归来', no: 'JB202600127', currency: 'CNY', amount: 80000, rate: 7.235, rateMonth: '2026-11', usd: 11057.36, file: '' }
+      { name: '逆天战神', no: 'JB202600126', file: '补充协议（逆天战神）.pdf' },
+      { name: '豪门千金归来', no: 'JB202600127', file: '' }
     ],
     partyB: pb('Hangzhou Zhuiguang Culture Media Co., Ltd.', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'Hangzhou Zhuiguang Culture Media Co., Ltd.', '6217000000000000', 'China Construction Bank, Hangzhou Branch'),
     refillReason: ''
