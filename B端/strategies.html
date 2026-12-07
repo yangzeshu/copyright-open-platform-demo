@@ -962,7 +962,7 @@ document.addEventListener('click', function (e) {
   // ===================== 常量与数据层 =====================
   var PAGE_SIZE = 10;
   var currentPage = 1;
-  var LS_KEY = 'cp_split_strategies_v3';
+  var LS_KEY = 'cp_split_strategies_v4';
   var CONTENT_TYPES = ['成品剧', '承制剧'];
   var TEAMS = ['冠军团队', '九天团队'];
 
@@ -1002,8 +1002,7 @@ document.addEventListener('click', function (e) {
       contentTypes: ['成品剧'],
       coopTypes: ['微短剧_5000承制费+分成+60%算力补贴', '微短剧_分成+60%算力补贴+1500激励'], teams: ['冠军团队'],
       modes: {
-        IAP: { way: '保底+热度值分成', ratio: 4, chans: ['APP'], subs: ['NetShort', 'FreeShort', 'HopReel', 'NetToon', 'FavorDrama'] },
-        IAA: { way: '保底+热度值分成', ratio: 5, chans: ['APP'], subs: ['NetShort'] }
+        IAP: { way: '保底+热度值分成', ratio: 4, chans: ['APP'], subs: ['NetShort', 'FreeShort', 'HopReel', 'NetToon', 'FavorDrama'] }
       },
       status: '开启',
       creator: '春明', createTime: '2026-11-10 10:20:00',
@@ -1014,8 +1013,7 @@ document.addEventListener('click', function (e) {
       contentTypes: ['成品剧', '承制剧'],
       coopTypes: ['解说漫_分成', '成品剧_分成'], teams: ['九天团队'],
       modes: {
-        IAP: { way: '保底+热度值分成', ratio: 8, chans: ['TT小程序'], subs: [] },
-        IAA: { way: '保底+热度值分成', ratio: 12, chans: ['APP', 'H5'], subs: ['HopReel', 'NetToon'] }
+        IAP: { way: '保底+热度值分成', ratio: 8, chans: ['TT小程序'], subs: [] }
       },
       status: '关闭',
       creator: '春明', createTime: '2026-11-11 09:05:00',
