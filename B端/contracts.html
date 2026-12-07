@@ -524,6 +524,9 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   .dm-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .dm-filter .ant-input { width: 240px; }
   .dm-book-name { font-weight: 500; color: var(--text); }
+  .dm-sp-name { font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .dm-sp-line { font-size: 12px; color: var(--text-3); line-height: 1.7; white-space: nowrap; }
+  .dm-sp-ratio { color: var(--danger); font-weight: 600; }
   .dm-book-no { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; margin-top: 2px; }
   #dramaTable { width: 100%; min-width: 0; table-layout: fixed; }
   #dramaTable th, #dramaTable td { padding-left: 10px; padding-right: 10px; white-space: normal; word-break: break-all; }
@@ -933,13 +936,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <table class="table" id="dramaTable">
           <thead>
             <tr>
-              <th style="width:22%;white-space:normal">剧本信息</th>
-              <th style="width:10%;white-space:normal">保底规则</th>
-              <th style="width:11%;white-space:normal">保底金额(美元)</th>
-              <th style="width:10%;white-space:normal">是否扣除保底</th>
-              <th style="width:17%;white-space:normal">分成策略</th>
-              <th style="width:16%;white-space:normal">补充协议</th>
-              <th style="width:14%">操作</th>
+              <th style="width:18%;white-space:normal">剧本信息</th>
+              <th style="width:9%;white-space:normal">保底规则</th>
+              <th style="width:10%;white-space:normal">保底金额(美元)</th>
+              <th style="width:9%;white-space:normal">是否扣除保底</th>
+              <th style="width:26%;white-space:normal">分成策略</th>
+              <th style="width:15%;white-space:normal">补充协议</th>
+              <th style="width:13%">操作</th>
             </tr>
           </thead>
           <tbody id="dramaListBody"></tbody>
@@ -996,20 +999,6 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeModal('dramaEditModal')">取消</button>
       <button class="btn btn-primary" onclick="saveDramaItem()">保存</button>
-    </div>
-  </div>
-</div>
-
-<!-- 分成策略详情 -->
-<div class="modal-mask" id="dmSpModal">
-  <div class="modal" style="width:420px">
-    <div class="modal-head">
-      <div class="modal-title">分成策略详情</div>
-      <span class="modal-close" onclick="closeModal('dmSpModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-    </div>
-    <div class="modal-body" id="dmSpBody"></div>
-    <div class="modal-foot">
-      <button class="btn btn-outline" onclick="closeModal('dmSpModal')">关闭</button>
     </div>
   </div>
 </div>
@@ -2672,8 +2661,7 @@ var DEMO_ACCOUNTS = [
         '<td>' + (RULE_LABEL[rule] || '无保底') + '</td>' +
         '<td class="mono">' + usdCell + '</td>' +
         '<td>' + deductTxt + '</td>' +
-        '<td><div class="dm-book-name" style="font-weight:400">' + strategy + '</div>' +
-          '<span class="op-link" onclick="openDmStrategy()">详情</span></td>' +
+        '<td>' + dmStrategyHtml(strategy) + '</td>' +
         '<td>' + fileCell + '</td>' +
         '<td><span class="op-link" onclick="openDramaEdit(' + x.i + ')">编辑</span>' +
           '<span class="op-link" onclick="deleteDrama(' + x.i + ')">删除</span></td>' +
@@ -2702,22 +2690,25 @@ var DEMO_ACCOUNTS = [
     return fallback[name] || { contentTypes: [], tpls: [], teams: [], modes: {} };
   }
 
-  function openDmStrategy() {
-    var c = findContract(DM_NO);
-    var name = (c.partyAInfo || {}).strategy || '—';
+  // 分成策略单元格：策略名称 + 分成方式 · 分成渠道 · 分成比例
+  function dmChanLabel(c) {
+    if (c === 'APP') return 'app';
+    if (c === 'H5') return 'h5';
+    if (c === 'TT小程序') return 'tt小程序';
+    return c;
+  }
+  function dmStrategyHtml(name) {
     var info = lookupStrategy(name);
-    var html = '';
-    html += fieldRow('策略名称', name);
-    html += fieldRow('适用合作类型', (info.contentTypes || []).join('、') || '—');
-    html += fieldRow('适用合同模板', (info.tpls || info.coopTypes || []).join('、') || '—');
-    html += fieldRow('适用商务团队', (info.teams || []).join('、') || '—');
-    Object.keys(info.modes || {}).forEach(function (k) {
+    var keys = Object.keys(info.modes || {});
+    var lines = keys.map(function (k) {
       var m = info.modes[k] || {};
-      html += '<div class="desc-row"><div class="desc-label">' + k + '</div><div class="desc-value">保底+热度值分成　' +
-        (m.ratio != null ? m.ratio + '%' : '—') + '　渠道：' + ((m.chans || []).join('、') || '—') + '</div></div>';
+      var way = (m.way || '保底+热度值分成').replace(/\+/g, ' + ');
+      var chans = (m.chans || []).map(dmChanLabel).join('、');
+      return '<div class="dm-sp-line">' + way + ' · ' + (chans || '—') + ' · ' +
+        '<span class="dm-sp-ratio">' + (m.ratio != null ? m.ratio + '%' : '—') + '</span></div>';
     });
-    document.getElementById('dmSpBody').innerHTML = html;
-    openModal('dmSpModal');
+    if (!lines.length) lines.push('<div class="dm-sp-line">—</div>');
+    return '<div class="dm-sp-name">' + (name || '—') + '</div>' + lines.join('');
   }
 
   // ---- 新增 / 编辑短剧 ----
