@@ -497,7 +497,9 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
   .table-wrap { overflow-x: auto; }
   /* 合同模板列较长，固定总宽横向滚动，避免挤压其它列 */
-  #contractTable { width: 2090px; table-layout: fixed; }
+  #contractTable { width: 2050px; table-layout: fixed; }
+  /* 本页已无多选列，首列从 0 固定 */
+  #contractTable .sticky-l2 { left: 0; }
   .table { min-width: 1180px; }
 
   .desc-row { display: flex; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
@@ -517,6 +519,31 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
   /* 手动上传合同 */
   .list-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+  /* 关联短剧 */
+  .dm-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .dm-filter .ant-input { width: 240px; }
+  .dm-book-name { font-weight: 500; color: var(--text); }
+  .dm-book-no { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  #dramaTable { width: 100%; min-width: 0; table-layout: fixed; }
+  #dramaTable th, #dramaTable td { padding-left: 10px; padding-right: 10px; white-space: normal; word-break: break-all; }
+  #dramaTable td:last-child { white-space: nowrap; }
+  #dramaTable td:last-child .op-link { margin-right: 8px; }
+  #dramaTable td:last-child .op-link:last-child { margin-right: 0; }
+  .dm-file { display: inline-flex; align-items: center; gap: 5px; color: var(--brand); cursor: pointer; font-size: 13px; }
+  .dm-file:hover { text-decoration: underline; }
+  .dm-empty { color: var(--text-3); }
+  /* 批量导入模板表头演示 */
+  .bd-tpl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bd-tpl th, .bd-tpl td { border: 1px solid var(--border-strong); padding: 8px 10px; text-align: left; }
+  .bd-tpl th { background: #f7f8fa; font-weight: 600; color: var(--text-2); }
+  .bd-hint { font-size: 12px; color: var(--text-3); margin-top: 8px; line-height: 1.7; }
+  .file-drop { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px dashed #d9d9d9;
+    border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; color: var(--text-3); }
+  .file-drop:hover { border-color: var(--brand); color: var(--brand); }
+  .file-drop.has { border-style: solid; color: var(--text); }
+  .file-drop .fd-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-drop .fd-del { color: var(--danger); }
   /* 保底规则 */
   .dp-radios { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   .dp-radios label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; }
@@ -704,15 +731,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         </div>
       </div>
 
-      <!-- 批量操作栏 -->
+      <!-- 操作栏 -->
       <div class="list-bar">
         <button class="btn btn-primary btn-sm" onclick="openManualUpload()">手动上传</button>
-        <button class="btn btn-primary btn-sm" onclick="batchPass()">批量通过</button>
-        <button class="btn btn-danger btn-sm" onclick="batchReject()">批量驳回</button>
-      </div>
-
-      <div class="batch-bar">
-        <span class="sel-info">已选 <b id="selCount">0</b> 项</span>
+        <button class="btn btn-outline btn-sm" onclick="openBatchDrama()">批量关联短剧</button>
       </div>
 
       <div class="table-wrap">
@@ -887,6 +909,138 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeModal('editBizModal')">取消</button>
       <button class="btn btn-primary" onclick="saveEditBusiness()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 关联短剧弹窗 -->
+<div class="modal-mask" id="dramaModal">
+  <div class="modal modal-lg" style="width:1060px">
+    <div class="modal-head">
+      <div class="modal-title" id="dramaModalTitle">关联短剧</div>
+      <span class="modal-close" onclick="closeModal('dramaModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="dm-filter">
+        <input type="text" class="ant-input" id="dmSearch" placeholder="请输入剧本名称 / 剧本编号" style="width:260px">
+        <button class="btn btn-primary btn-sm" onclick="renderDramaList()">搜索</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDramaSearch()">重置</button>
+        <span style="flex:1"></span>
+        <button class="btn btn-primary btn-sm" onclick="openDramaEdit()">新增短剧</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="dramaTable">
+          <thead>
+            <tr>
+              <th style="width:22%;white-space:normal">剧本信息</th>
+              <th style="width:10%;white-space:normal">保底规则</th>
+              <th style="width:11%;white-space:normal">保底金额(美元)</th>
+              <th style="width:10%;white-space:normal">是否扣除保底</th>
+              <th style="width:17%;white-space:normal">分成策略</th>
+              <th style="width:16%;white-space:normal">补充协议</th>
+              <th style="width:14%">操作</th>
+            </tr>
+          </thead>
+          <tbody id="dramaListBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('dramaModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增 / 编辑短剧 -->
+<div class="modal-mask" id="dramaEditModal">
+  <div class="modal" style="width:480px">
+    <div class="modal-head">
+      <div class="modal-title" id="deTitle">新增短剧</div>
+      <span class="modal-close" onclick="closeModal('dramaEditModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="form-item">
+        <label class="form-label">剧本<span class="req">*</span></label>
+        <div class="autocomplete">
+          <input type="text" class="ant-input" id="deBook" placeholder="请选择或输入剧本名称 / 编号" autocomplete="off" style="width:100%"
+            oninput="acInput('deBook','deBookPanel','deBookValue', BOOK_OPTIONS, '无匹配的剧本')"
+            onfocus="acInput('deBook','deBookPanel','deBookValue', BOOK_OPTIONS, '无匹配的剧本')">
+          <input type="hidden" id="deBookValue" value="">
+          <div class="ac-panel" id="deBookPanel"></div>
+        </div>
+        <div class="bd-hint">支持按剧本名称或编号匹配，需从下拉列表中选择</div>
+      </div>
+
+      <div id="deDepositWrap" style="display:none">
+        <div class="form-item">
+          <label class="form-label">独立保底金额<span class="req">*</span></label>
+          <div class="dp-radios" style="margin-bottom:8px">
+            <label onclick="setDeCur('USD')"><input type="radio" name="deCur" value="USD" checked>美元</label>
+            <label onclick="setDeCur('CNY')"><input type="radio" name="deCur" value="CNY">人民币</label>
+          </div>
+          <div class="dp-amount-row">
+            <input type="text" class="ant-input" id="deAmount" placeholder="请输入保底金额/美元" oninput="calcDe()" style="flex:1;min-width:0">
+            <select class="ant-input" id="deRate" onchange="calcDe()" style="width:152px;display:none"></select>
+          </div>
+          <div class="dp-converted">换算后金额/美元：<span class="mono" id="deConverted">0.000</span></div>
+        </div>
+      </div>
+
+      <div class="form-item" style="margin-bottom:0">
+        <label class="form-label">补充协议</label>
+        <div class="file-drop" id="deFileDrop" onclick="pickDeFile()"></div>
+        <div class="bd-hint">非必填，仅支持上传 1 个 PDF</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('dramaEditModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveDramaItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分成策略详情 -->
+<div class="modal-mask" id="dmSpModal">
+  <div class="modal" style="width:420px">
+    <div class="modal-head">
+      <div class="modal-title">分成策略详情</div>
+      <span class="modal-close" onclick="closeModal('dmSpModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body" id="dmSpBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('dmSpModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量关联短剧 -->
+<div class="modal-mask" id="batchDramaModal">
+  <div class="modal" style="width:560px">
+    <div class="modal-head">
+      <div class="modal-title">批量关联短剧</div>
+      <span class="modal-close" onclick="closeModal('batchDramaModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="form-item">
+        <label class="form-label">Excel 文件<span class="req">*</span></label>
+        <div class="file-drop" id="bdDrop" onclick="pickBatchFile()"></div>
+        <div class="bd-hint">支持 .xlsx / .xls</div>
+      </div>
+      <div class="form-item" style="margin-bottom:0">
+        <label class="form-label">模板表头</label>
+        <table class="bd-tpl">
+          <thead><tr><th style="width:50%">剧本编号</th><th>独立保底金额(美元)</th></tr></thead>
+          <tbody>
+            <tr><td>JB202600123</td><td>12000</td></tr>
+            <tr><td>JB202600124</td><td>8000</td></tr>
+          </tbody>
+        </table>
+        <div class="bd-hint">提示：独立保底金额仅合同为独立保底时生效且必填，单位为美元。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('batchDramaModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmBatchDrama()">确定</button>
     </div>
   </div>
 </div>
@@ -1369,6 +1523,10 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州新锐文化传播有限公司', subjectId: 'SUB1002-01', subjectType: 'company', contactName: '李婷', contactPhone: '15912342211',
     generateTime: '2026-09-11 09:00:00', signTime: '',
     reviewer: '', reviewStage: 'unclaimed', reviewTime: '',
+    partyAInfo: { contractNo: 'FW-2026-0885', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'none', label: '无保底', deduct: 'yes' }, strategy: '制作分成标准A', term: '1 年', submitTime: '2026-09-11 10:00:00' },
+    dramas: [
+      { name: '总裁的隐婚妻', no: 'JB202600123', file: '' }
+    ],
     partyB: pb('Hangzhou Xinrui Culture Communication Co., Ltd.', '杭州市余杭区文一西路969号', '李婷', '15912342211', 'liting@qq.com', 'Hangzhou Xinrui Culture Communication Co., Ltd.', '6214000022112211', 'China Merchants Bank, Hangzhou Branch'),
     refillReason: ''
   },
@@ -1387,7 +1545,11 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州光影映画网络科技有限公司', subjectId: 'SUB1001-02', subjectType: 'company', contactName: '刘洋', contactPhone: '13512347766',
     generateTime: '2026-09-10 14:00:00', signTime: '',
     reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-09-10 16:00:00',
-    partyAInfo: { contractNo: 'FW-2026-0891', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', strategy: '分成策略1', term: '1 年', submitTime: '2026-09-10 15:30:00' },
+    partyAInfo: { contractNo: 'FW-2026-0891', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'shared', label: '共用保底', currency: '美元', amount: 50000, rateMonth: '', rate: 1, convertedUsd: 50000, deduct: 'yes' }, strategy: '制作分成标准A', term: '1 年', submitTime: '2026-09-10 15:30:00' },
+    dramas: [
+      { name: '重生之都市战神', no: 'JB202600124', file: '补充协议（都市战神）.pdf' },
+      { name: '闪婚老公是首富', no: 'JB202600125', file: '' }
+    ],
     partyB: pb('Hangzhou Guangying Yinghua Network Technology Co., Ltd.', '杭州市西湖区文二路88号', '刘洋', '13512347766', 'liuyang@163.com', 'Hangzhou Guangying Yinghua Network Technology Co., Ltd.', '6217000077887788', 'China Merchants Bank, Hangzhou Branch'),
     refillReason: ''
   },
@@ -1397,7 +1559,11 @@ var DEMO_CONTRACTS = [
     subjectName: '杭州追光文化传媒有限公司', subjectId: 'SUB1003-01', subjectType: 'company', contactName: '王小明', contactPhone: '13712343355',
     generateTime: '2026-09-01 09:00:00', signTime: '2026-09-07 10:05:58',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-01 15:00:00',
-    partyAInfo: { contractNo: 'FW-2026-0902', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '季度', strategy: '分成策略2', term: '1 年', submitTime: '2026-09-01 14:20:00' },
+    partyAInfo: { contractNo: 'FW-2026-0902', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '季度', deposit: { rule: 'independent', label: '独立保底', deduct: 'no' }, strategy: '剧本分成标准B', term: '1 年', submitTime: '2026-09-01 14:20:00' },
+    dramas: [
+      { name: '逆天战神', no: 'JB202600126', currency: 'USD', amount: 12000, rate: 1, rateMonth: '', usd: 12000, file: '补充协议（逆天战神）.pdf' },
+      { name: '豪门千金归来', no: 'JB202600127', currency: 'CNY', amount: 80000, rate: 7.235, rateMonth: '2026-11', usd: 11057.36, file: '' }
+    ],
     partyB: pb('Hangzhou Zhuiguang Culture Media Co., Ltd.', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'Hangzhou Zhuiguang Culture Media Co., Ltd.', '6217000000000000', 'China Construction Bank, Hangzhou Branch'),
     refillReason: ''
   }
@@ -2091,7 +2257,6 @@ var DEMO_ACCOUNTS = [
 
 
   var VIEW = 'all';
-  var selected = []; // 多选（存合同编号 no）
   var currentRejectIds = []; // 当前驳回操作的合同编号列表
   var currentContractNo = null;
   var currentBizNos = []; // 当前通过操作的合同编号列表
@@ -2355,14 +2520,12 @@ var DEMO_ACCOUNTS = [
     selectedStatus = [];
     signPicker.reset(); reviewPicker.reset(); submitPicker.reset();
     renderStatus();
-    selected = [];
     renderList();
   }
 
   function renderHead() {
-    var cols = [['', '40px'], ['合同', '300px'], ['用户账号', '170px'], ['授权主体', '210px'], ['姓名', '90px'], ['手机号', '120px'], ['商务', '80px'], ['合作类型', '90px'], ['合同模板', '240px'], ['审核状态', '110px'], ['审核人', '80px'], ['提交时间', '150px'], ['审核时间', '150px'], ['签约时间', '150px'], ['操作', '110px']];
+    var cols = [['合同', '300px'], ['用户账号', '170px'], ['授权主体', '210px'], ['姓名', '90px'], ['手机号', '120px'], ['商务', '80px'], ['合作类型', '90px'], ['合同模板', '240px'], ['审核状态', '110px'], ['审核人', '80px'], ['提交时间', '150px'], ['审核时间', '150px'], ['签约时间', '150px'], ['操作', '110px']];
     document.getElementById('tableHead').innerHTML = '<tr>' + cols.map(function (c) {
-      if (c[0] === '') return '<th class="cb-col sticky-l" style="width:' + c[1] + '"><input type="checkbox" id="checkAll" onchange="toggleCheckAll()"></th>';
       if (c[0] === '合同') return '<th class="sticky-l2" style="width:' + c[1] + '">' + c[0] + '</th>';
       if (c[0] === '操作') return '<th class="th-op sticky-r" style="width:' + c[1] + '">' + c[0] + '</th>';
       return '<th style="width:' + c[1] + '">' + c[0] + '</th>';
@@ -2382,6 +2545,7 @@ var DEMO_ACCOUNTS = [
     var ops = [];
     ops.push('<span class="op-link" onclick="viewDetail(\'' + c.no + '\')">详情</span>');
     ops.push('<span class="op-link" onclick="openEditBusiness(\'' + c.no + '\')">编辑商务</span>');
+    ops.push('<span class="op-link" onclick="openDramaModal(\'' + c.no + '\')">关联短剧</span>');
     // 已签署合同不再展示「模板预览」
     if (c.status !== 'done') {
       ops.push('<span class="op-link" onclick="previewContract(\'' + c.no + '\')">模板预览</span>');
@@ -2418,25 +2582,301 @@ var DEMO_ACCOUNTS = [
     showToast('商务已更新为「' + v + '」', 'ok');
   }
 
+  // ========== 关联短剧 ==========
+  // 剧本库（演示）：新增 / 编辑短剧时按名称或编号匹配
+  var BOOK_LIB = [
+    { name: '总裁的隐婚妻', no: 'JB202600123' },
+    { name: '重生之都市战神', no: 'JB202600124' },
+    { name: '闪婚老公是首富', no: 'JB202600125' },
+    { name: '逆天战神', no: 'JB202600126' },
+    { name: '豪门千金归来', no: 'JB202600127' },
+    { name: '京都不眠夜', no: 'JB202600128' },
+    { name: '我在古代当赘婿', no: 'JB202600129' },
+    { name: '深渊回声', no: 'JB202600130' }
+  ];
+  var BOOK_OPTIONS = BOOK_LIB.map(function (b) { return b.name + '（' + b.no + '）'; });
+
+  var DM_NO = null;         // 当前合同编号
+  var DM_EDIT_IDX = -1;     // 正在编辑的短剧下标（-1 为新增）
+  var DM_FILE = '';         // 补充协议（编辑弹窗临时态）
+  var BATCH_FILE = '';      // 批量导入临时文件
+  var DM_SVG = '<svg viewBox="0 0 20 20" fill="none" style="width:15px;height:15px;flex-shrink:0"><path d="M12 3H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7l-3-4Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+  var RULE_LABEL = { none: '无保底', shared: '共用保底', independent: '独立保底' };
+
+  function dmDeposit(c) { return (c.partyAInfo || {}).deposit || {}; }
+  function dmRule(c) { return dmDeposit(c).rule || 'none'; }
+
+  // 保底金额(美元)：共用保底取合同金额；独立保底取该短剧金额；无保底为空
+  function dmAmountUsd(c, d) {
+    var rule = dmRule(c);
+    if (rule === 'shared') {
+      var v = dmDeposit(c).convertedUsd;
+      return (v == null || v === '') ? null : Number(v);
+    }
+    if (rule === 'independent') {
+      return (d && d.usd != null && d.usd !== '') ? Number(d.usd) : null;
+    }
+    return null;
+  }
+
+  function openDramaModal(no) {
+    DM_NO = no;
+    var c = findContract(no);
+    if (!c) return;
+    document.getElementById('dramaModalTitle').textContent = '关联短剧 · ' + contractTitle(c);
+    document.getElementById('dmSearch').value = '';
+    renderDramaList();
+    openModal('dramaModal');
+  }
+
+  function resetDramaSearch() {
+    document.getElementById('dmSearch').value = '';
+    renderDramaList();
+  }
+
+  function renderDramaList() {
+    var c = findContract(DM_NO);
+    if (!c) return;
+    var tbody = document.getElementById('dramaListBody');
+    var kw = document.getElementById('dmSearch').value.trim();
+    var rows = (c.dramas || []).map(function (d, i) { return { d: d, i: i }; });
+    if (kw) {
+      rows = rows.filter(function (x) {
+        return (x.d.name || '').indexOf(kw) !== -1 || (x.d.no || '').indexOf(kw) !== -1;
+      });
+    }
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-text">暂无关联短剧</div></div></td></tr>';
+      return;
+    }
+    var rule = dmRule(c);
+    var deductTxt = dmDeposit(c).deduct === 'no' ? '否' : '是';
+    var strategy = (c.partyAInfo || {}).strategy || '—';
+    tbody.innerHTML = rows.map(function (x) {
+      var d = x.d;
+      var usd = dmAmountUsd(c, d);
+      var usdCell = (usd == null) ? '<span class="dm-empty">—</span>' : usd.toFixed(2);
+      var fileCell = d.file
+        ? '<span class="dm-file" onclick="downloadDmFile(' + x.i + ')">' + DM_SVG + d.file + '</span>'
+        : '<span class="dm-empty">—</span>';
+      return '<tr>' +
+        '<td><div class="dm-book-name">' + d.name + '</div><div class="dm-book-no">' + d.no + '</div></td>' +
+        '<td>' + (RULE_LABEL[rule] || '无保底') + '</td>' +
+        '<td class="mono">' + usdCell + '</td>' +
+        '<td>' + deductTxt + '</td>' +
+        '<td><div class="dm-book-name" style="font-weight:400">' + strategy + '</div>' +
+          '<span class="op-link" onclick="openDmStrategy()">详情</span></td>' +
+        '<td>' + fileCell + '</td>' +
+        '<td><span class="op-link" onclick="openDramaEdit(' + x.i + ')">编辑</span>' +
+          '<span class="op-link" onclick="deleteDrama(' + x.i + ')">删除</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function downloadDmFile() {
+    showToast('已开始下载补充协议（演示）', 'ok');
+  }
+
+  // 分成策略详情：优先读分成策略页的本地数据，否则用内置演示
+  function lookupStrategy(name) {
+    var fallback = {
+      '制作分成标准A': { contentTypes: ['成品剧'], tpls: ['微短剧_5000承制费+分成+60%算力补贴'], teams: ['冠军团队'], modes: { IAP: { ratio: 4, chans: ['APP'] }, IAA: { ratio: 5, chans: ['APP'] } } },
+      '剧本分成标准B': { contentTypes: ['成品剧', '承制剧'], tpls: ['解说漫_分成', '成品剧_分成'], teams: ['九天团队'], modes: { IAP: { ratio: 8, chans: ['TT小程序'] }, IAA: { ratio: 12, chans: ['APP', 'H5'] } } }
+    };
+    try {
+      var raw = localStorage.getItem('cp_split_strategies_v3');
+      if (raw) {
+        var arr = JSON.parse(raw) || [];
+        var hit = arr.filter(function (x) { return x.name === name; })[0];
+        if (hit) return hit;
+      }
+    } catch (e) {}
+    return fallback[name] || { contentTypes: [], tpls: [], teams: [], modes: {} };
+  }
+
+  function openDmStrategy() {
+    var c = findContract(DM_NO);
+    var name = (c.partyAInfo || {}).strategy || '—';
+    var info = lookupStrategy(name);
+    var html = '';
+    html += fieldRow('策略名称', name);
+    html += fieldRow('适用合作类型', (info.contentTypes || []).join('、') || '—');
+    html += fieldRow('适用合同模板', (info.tpls || info.coopTypes || []).join('、') || '—');
+    html += fieldRow('适用商务团队', (info.teams || []).join('、') || '—');
+    Object.keys(info.modes || {}).forEach(function (k) {
+      var m = info.modes[k] || {};
+      html += '<div class="desc-row"><div class="desc-label">' + k + '</div><div class="desc-value">保底+热度值分成　' +
+        (m.ratio != null ? m.ratio + '%' : '—') + '　渠道：' + ((m.chans || []).join('、') || '—') + '</div></div>';
+    });
+    document.getElementById('dmSpBody').innerHTML = html;
+    openModal('dmSpModal');
+  }
+
+  // ---- 新增 / 编辑短剧 ----
+  function renderDeFile() {
+    var box = document.getElementById('deFileDrop');
+    if (!box) return;
+    if (!DM_FILE) {
+      box.className = 'file-drop';
+      box.innerHTML = DM_SVG + '<span>点击上传补充协议（仅支持 PDF）</span>';
+    } else {
+      box.className = 'file-drop has';
+      box.innerHTML = DM_SVG + '<span class="fd-name">' + DM_FILE + '</span>' +
+        '<span class="fd-del" onclick="clearDeFile(event)">删除</span>';
+    }
+  }
+  function pickDeFile() {
+    DM_FILE = '补充协议（双方签署）.pdf';
+    renderDeFile();
+  }
+  function clearDeFile(e) {
+    e.stopPropagation();
+    DM_FILE = '';
+    renderDeFile();
+  }
+
+  function deVal() {
+    var cur = (document.querySelector('input[name="deCur"]:checked') || {}).value || 'USD';
+    var amt = parseFloat(document.getElementById('deAmount').value);
+    var rateEl = document.getElementById('deRate');
+    var opt = rateEl ? rateEl.options[rateEl.selectedIndex] : null;
+    return {
+      cur: cur,
+      amount: amt,
+      rate: opt ? parseFloat(opt.value) : 0,
+      rateMonth: opt ? (opt.getAttribute('data-month') || '') : ''
+    };
+  }
+  function calcDe() {
+    var v = deVal();
+    var usd = 0;
+    if (isFinite(v.amount) && v.amount > 0) usd = v.cur === 'CNY' ? (v.rate ? v.amount / v.rate : 0) : v.amount;
+    var out = document.getElementById('deConverted');
+    if (out) out.textContent = usd.toFixed(3);
+  }
+  function setDeCur(cur) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="deCur"]'), function (i) {
+      i.checked = (i.value === cur);
+    });
+    var amt = document.getElementById('deAmount');
+    var rate = document.getElementById('deRate');
+    if (amt) amt.placeholder = cur === 'CNY' ? '请输入保底金额/元' : '请输入保底金额/美元';
+    if (rate) rate.style.display = cur === 'CNY' ? 'block' : 'none';
+    calcDe();
+  }
+
+  function openDramaEdit(idx) {
+    var c = findContract(DM_NO);
+    if (!c) return;
+    DM_EDIT_IDX = (typeof idx === 'number') ? idx : -1;
+    var d = DM_EDIT_IDX >= 0 ? (c.dramas || [])[DM_EDIT_IDX] : null;
+    DM_FILE = d ? (d.file || '') : '';
+
+    document.getElementById('deTitle').textContent = d ? '编辑短剧' : '新增短剧';
+    document.getElementById('deBook').value = d ? (d.name + '（' + d.no + '）') : '';
+    document.getElementById('deBookValue').value = d ? (d.name + '（' + d.no + '）') : '';
+    document.getElementById('deBookPanel').classList.remove('show');
+    document.getElementById('deAmount').value = (d && d.amount != null) ? d.amount : '';
+    document.getElementById('deRate').selectedIndex = 0;
+    if (d && d.rateMonth) {
+      var rateEl = document.getElementById('deRate');
+      for (var i = 0; i < rateEl.options.length; i++) {
+        if (rateEl.options[i].getAttribute('data-month') === d.rateMonth) { rateEl.selectedIndex = i; break; }
+      }
+    }
+    setDeCur(d && d.currency === 'CNY' ? 'CNY' : 'USD');
+    document.getElementById('deDepositWrap').style.display = dmRule(c) === 'independent' ? 'block' : 'none';
+    renderDeFile();
+    calcDe();
+    openModal('dramaEditModal');
+  }
+
+  function saveDramaItem() {
+    var c = findContract(DM_NO);
+    if (!c) return;
+    var bookStr = document.getElementById('deBook').value.trim();
+    if (!bookStr) { showToast('请选择剧本', 'err'); return; }
+    if (BOOK_OPTIONS.indexOf(bookStr) === -1) { showToast('请从下拉列表中选择剧本', 'err'); return; }
+    var m = bookStr.match(/^(.*)（(.*)）$/);
+    var rec = { name: m ? m[1] : bookStr, no: m ? m[2] : '', file: DM_FILE };
+
+    if (dmRule(c) === 'independent') {
+      var v = deVal();
+      if (!isFinite(v.amount) || v.amount <= 0) { showToast('请输入独立保底金额', 'err'); return; }
+      if (v.cur === 'CNY' && !v.rate) { showToast('请选择按月汇率', 'err'); return; }
+      rec.currency = v.cur;
+      rec.amount = v.amount;
+      rec.rate = v.cur === 'CNY' ? v.rate : 1;
+      rec.rateMonth = v.cur === 'CNY' ? v.rateMonth : '';
+      rec.usd = v.cur === 'CNY' ? Math.round(v.amount / v.rate * 1000) / 1000 : v.amount;
+    }
+
+    c.dramas = c.dramas || [];
+    if (DM_EDIT_IDX >= 0) c.dramas[DM_EDIT_IDX] = rec;
+    else c.dramas.push(rec);
+    closeModal('dramaEditModal');
+    renderDramaList();
+    showToast(DM_EDIT_IDX >= 0 ? '已保存' : '已新增短剧', 'ok');
+  }
+
+  function deleteDrama(idx) {
+    var c = findContract(DM_NO);
+    if (!c || !c.dramas) return;
+    c.dramas.splice(idx, 1);
+    renderDramaList();
+    showToast('已删除', 'ok');
+  }
+
+  // ---- 批量关联短剧（Excel 导入） ----
+  function openBatchDrama() {
+    BATCH_FILE = '';
+    renderBatchFile();
+    openModal('batchDramaModal');
+  }
+  function renderBatchFile() {
+    var box = document.getElementById('bdDrop');
+    if (!box) return;
+    if (!BATCH_FILE) {
+      box.className = 'file-drop';
+      box.innerHTML = DM_SVG + '<span>点击上传 Excel（.xlsx / .xls）</span>';
+    } else {
+      box.className = 'file-drop has';
+      box.innerHTML = DM_SVG + '<span class="fd-name">' + BATCH_FILE + '</span>' +
+        '<span class="fd-del" onclick="clearBatchFile(event)">删除</span>';
+    }
+  }
+  function pickBatchFile() {
+    BATCH_FILE = '短剧关联导入表.xlsx';
+    renderBatchFile();
+  }
+  function clearBatchFile(e) {
+    e.stopPropagation();
+    BATCH_FILE = '';
+    renderBatchFile();
+  }
+  function confirmBatchDrama() {
+    if (!BATCH_FILE) { showToast('请上传 Excel 文件', 'err'); return; }
+    closeModal('batchDramaModal');
+    showToast('已导入并关联短剧（演示）', 'ok');
+  }
+
   function renderList() {
     var list = filteredContracts();
     renderHead();
-    document.getElementById('checkAll').checked = false;
 
     var tbody = document.getElementById('contractList');
-    var colSpan = 14;
+    var colSpan = 13;
     if (list.length === 0) {
       tbody.innerHTML = '<tr><td colspan="' + colSpan + '"><div class="empty"><div class="empty-text">暂无相关合同</div></div></td></tr>';
       return;
     }
     tbody.innerHTML = list.map(function (c) {
-      var checked = selected.indexOf(c.no) !== -1;
       var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + c.accountId + '\')">' +
         '<div class="cell-main" style="white-space:nowrap">' + c.accountName + '（' + c.accountId + '）</div>' +
         '<div class="cell-sub">' + (c.subjectName || '—') + '</div>' +
       '</div>';
       var row = '<tr>' +
-        '<td class="cb-col sticky-l"><input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleSelect(\'' + c.no + '\')"></td>' +
         '<td class="sticky-l2"><div class="cell-main">' + contractTitle(c) + '</div><div class="cell-sub">' + c.no + '</div></td>' +
         '<td>' + accountCell + '</td>' +
         '<td>' + (c.company || '—') + '</td>' +
@@ -2458,17 +2898,6 @@ var DEMO_ACCOUNTS = [
       return row;
     }).join('');
   }
-
-  // ========== 多选 ==========
-  function toggleSelect(no) { toggleInArr(selected, no); renderList(); }
-  function toggleCheckAll() {
-    var all = document.getElementById('checkAll').checked;
-    var list = filteredContracts();
-    if (all) list.forEach(function (c) { if (selected.indexOf(c.no) === -1) selected.push(c.no); });
-    else { var ids = list.map(function (c) { return c.no; }); selected = selected.filter(function (no) { return ids.indexOf(no) === -1; }); }
-    renderList();
-  }
-  function selectedContracts() { return selected.map(findContract).filter(Boolean); }
 
   // ========== 详情（含通过/驳回） ==========
   function viewDetail(no) {
@@ -2850,31 +3279,15 @@ var DEMO_ACCOUNTS = [
     showToast('已领取，展开详情', 'ok');
   }
 
-  // ========== 批量操作 ==========
-  function batchPass() {
-    var list = selectedContracts();
-    if (!list.length) { showToast('请先选择要操作的数据', 'err'); return; }
-    currentBizNos = list.map(function (c) { return c.no; });
-    openPassForm();
-  }
+  // ========== 通过（详情内单条） ==========
   function doPass(nos) {
     nos.forEach(function (no) {
       var c = findContract(no);
       if (!c) return;
       c.status = 'pending'; c.reviewStage = ''; c.reviewer = CURRENT_OPERATOR; c.reviewTime = nowStr();
     });
-    selected = [];
     renderList();
     showToast('已通过', 'ok');
-  }
-  function batchReject() {
-    var list = selectedContracts();
-    if (!list.length) { showToast('请先选择要操作的数据', 'err'); return; }
-    currentRejectIds = list.map(function (c) { return c.no; });
-    document.getElementById('rejectContractName').textContent = '已选 ' + currentRejectIds.length + ' 个合同';
-    document.getElementById('rejectReasonInput').value = '';
-    updateRejectCount();
-    openModal('rejectModal');
   }
 
   // ========== 驳回 ==========
@@ -2893,7 +3306,6 @@ var DEMO_ACCOUNTS = [
     });
     closeModal('rejectModal');
     closeModal('detailModal');
-    selected = [];
     renderList();
     showToast('已驳回', 'ok');
   }
@@ -3049,6 +3461,16 @@ var DEMO_ACCOUNTS = [
   // 保底规则（审核通过 / 手动上传两个弹窗共用一套逻辑，前缀区分）
   initDeposit('pa', 'paDepositWrap');
   initDeposit('mu', 'muDepositWrap');
+
+  // 关联短剧：独立保底币种汇率下拉
+  var deRateEl = document.getElementById('deRate');
+  if (deRateEl) {
+    deRateEl.innerHTML = DEPOSIT_RATES.map(function (r) {
+      return '<option value="' + r.rate + '" data-month="' + r.month + '">' + r.month + ': ' + r.rate.toFixed(4) + '</option>';
+    }).join('');
+  }
+  renderDeFile();
+  renderBatchFile();
 
 </script>
 </body>
