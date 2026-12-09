@@ -533,14 +533,12 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   #dramaTable td:last-child { white-space: nowrap; }
   #dramaTable td:last-child .op-link { margin-right: 8px; }
   #dramaTable td:last-child .op-link:last-child { margin-right: 0; }
-  .dm-file { display: inline-flex; align-items: center; gap: 5px; color: var(--brand); cursor: pointer; font-size: 13px; }
-  .dm-file:hover { text-decoration: underline; }
   .dm-empty { color: var(--text-3); }
   /* 批量导入模板表头演示 */
   .bd-tpl { width: 100%; border-collapse: collapse; font-size: 13px; }
   .bd-tpl th, .bd-tpl td { border: 1px solid var(--border-strong); padding: 8px 10px; text-align: left; }
   .bd-tpl th { background: #f7f8fa; font-weight: 600; color: var(--text-2); }
-  .bd-tpl th .bd-tpl-tip { display: block; font-weight: 400; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .bd-tpl .bd-tip-row td { color: var(--text-3); font-size: 12px; }
   .bd-hint { font-size: 12px; color: var(--text-3); margin-top: 8px; line-height: 1.7; }
   .file-drop { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px dashed #d9d9d9;
     border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; color: var(--text-3); }
@@ -936,13 +934,12 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <table class="table" id="dramaTable">
           <thead>
             <tr>
-              <th style="width:18%;white-space:normal">剧本信息</th>
-              <th style="width:9%;white-space:normal">保底规则</th>
-              <th style="width:10%;white-space:normal">保底金额(美元)</th>
-              <th style="width:9%;white-space:normal">是否扣除保底</th>
-              <th style="width:26%;white-space:normal">分成策略</th>
-              <th style="width:15%;white-space:normal">补充协议</th>
-              <th style="width:13%">操作</th>
+              <th style="width:22%;white-space:normal">剧本信息</th>
+              <th style="width:11%;white-space:normal">保底规则</th>
+              <th style="width:12%;white-space:normal">保底金额(美元)</th>
+              <th style="width:11%;white-space:normal">是否扣除保底</th>
+              <th style="width:30%;white-space:normal">分成策略</th>
+              <th style="width:14%">操作</th>
             </tr>
           </thead>
           <tbody id="dramaListBody"></tbody>
@@ -1021,10 +1018,18 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <table class="bd-tpl">
           <thead>
             <tr>
-              <th style="width:38%">剧本编号</th>
-              <th>独立保底金额(美元)<span class="bd-tpl-tip">仅合同为独立保底时生效且必填，单位为美元</span></th>
+              <th style="width:26%">合同编号</th>
+              <th style="width:26%">剧本编号</th>
+              <th>独立保底金额(美元)</th>
             </tr>
           </thead>
+          <tbody>
+            <tr class="bd-tip-row">
+              <td></td>
+              <td></td>
+              <td>仅合同为独立保底时生效且必填，单位为美元</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -2653,24 +2658,16 @@ var DEMO_ACCOUNTS = [
       var d = x.d;
       var usd = dmAmountUsd(c, d);
       var usdCell = (usd == null) ? '<span class="dm-empty">—</span>' : usd.toFixed(2);
-      var fileCell = d.file
-        ? '<span class="dm-file" onclick="downloadDmFile(' + x.i + ')">' + DM_SVG + d.file + '</span>'
-        : '<span class="dm-empty">—</span>';
       return '<tr>' +
         '<td><div class="dm-book-name">' + d.name + '</div><div class="dm-book-no">' + d.no + '</div></td>' +
         '<td>' + (RULE_LABEL[rule] || '无保底') + '</td>' +
         '<td class="mono">' + usdCell + '</td>' +
         '<td>' + deductTxt + '</td>' +
         '<td>' + dmStrategyHtml(strategy) + '</td>' +
-        '<td>' + fileCell + '</td>' +
         '<td><span class="op-link" onclick="openDramaEdit(' + x.i + ')">编辑</span>' +
           '<span class="op-link" onclick="deleteDrama(' + x.i + ')">删除</span></td>' +
       '</tr>';
     }).join('');
-  }
-
-  function downloadDmFile() {
-    showToast('已开始下载补充协议（演示）', 'ok');
   }
 
   // 分成策略详情：优先读分成策略页的本地数据，否则用内置演示
