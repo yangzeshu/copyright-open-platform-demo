@@ -579,7 +579,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <div class="flow-card" id="certCard">
         <div class="step-no">1</div>
         <h3 id="certTitle">完成认证</h3>
-        <p id="certDesc">提交企业资质信息，完成实名认证。认证审核通过后进入下一步。</p>
+        <p id="certDesc">提交主体资质信息，完成实名认证。认证审核通过后进入下一步。</p>
         <button class="btn btn-primary" id="certBtn" onclick="openCert()">去认证</button>
         <div id="certRefresh" style="display:none"></div>
       </div>
@@ -603,23 +603,120 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     </div>
 
     <div class="modal-body">
-    <!-- 国内主体信息 -->
-    <div class="section-divider">国内主体信息</div>
-    <div class="form-hint" style="margin:0 0 14px">主要用于资质认证审核，不会用于后续签约</div>
-    <div class="form-item">
-      <label class="form-label"><span>国内公司名称</span><span class="req">*</span></label>
-      <input class="form-input" id="certDomesticCompany" placeholder="请输入国内公司名称">
+    <!-- 主体类型 -->
+    <div class="section-divider">主体类型</div>
+    <div class="form-hint" style="margin:0 0 12px">请先选择主体类型。提交后不可修改；若审核驳回，可重新选择类型后再提交。</div>
+    <div class="sub-type" style="margin-bottom:4px">
+      <div class="st active" id="ctTypePersonal" onclick="setCertType('personal')">个人</div>
+      <div class="st" id="ctTypeCompany" onclick="setCertType('company')">企业</div>
     </div>
-    <div class="form-item">
-      <label class="form-label"><span>营业执照</span><span class="req">*</span></label>
-      <div class="img-uploader">
-        <div class="img-grid" id="grid_bizLicense"></div>
-        <div class="img-add" id="add_bizLicense" onclick="addBizLicense()">
-          <span class="img-add-icon">+</span>
-          <span>上传营业执照</span>
+
+    <!-- 个人主体 -->
+    <div id="certPersonBlock">
+      <div class="section-divider">个人主体信息</div>
+      <div class="form-item">
+        <label class="form-label"><span>姓名</span><span class="req">*</span></label>
+        <input class="form-input" id="certPersonName" placeholder="请输入姓名">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>身份证号</span><span class="req">*</span></label>
+        <input class="form-input" id="certIdNo" placeholder="请输入身份证号" maxlength="18">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系地址</span><span class="req">*</span></label>
+        <input class="form-input" id="certPAddr" placeholder="请输入联系地址">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系电话</span><span class="req">*</span></label>
+        <input class="form-input" id="certPPhone" placeholder="请输入联系电话">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系邮箱</span><span class="req">*</span></label>
+        <input class="form-input" id="certPEmail" placeholder="请输入联系邮箱">
+      </div>
+    </div>
+
+    <!-- 企业主体 -->
+    <div id="certCompanyBlock" style="display:none">
+      <div class="section-divider">企业主体信息</div>
+      <div class="form-item">
+        <label class="form-label"><span>企业名称</span><span class="req">*</span></label>
+        <input class="form-input" id="certCompanyName" placeholder="请输入企业名称">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>统一社会信用代码 / 公司注册号码</span><span class="req">*</span></label>
+        <input class="form-input" id="certCreditCode" placeholder="请输入统一社会信用代码或公司注册号码">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系地址</span><span class="req">*</span></label>
+        <input class="form-input" id="certCAddr" placeholder="请输入联系地址">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系人</span><span class="req">*</span></label>
+        <input class="form-input" id="certCContact" placeholder="请输入联系人">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系电话</span><span class="req">*</span></label>
+        <input class="form-input" id="certCPhone" placeholder="请输入联系电话">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>联系邮箱</span><span class="req">*</span></label>
+        <input class="form-input" id="certCEmail" placeholder="请输入联系邮箱">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>营业执照</span><span class="req">*</span></label>
+        <div class="img-uploader">
+          <div class="img-grid" id="grid_bizLicense"></div>
+          <div class="img-add" id="add_bizLicense" onclick="addBizLicense()">
+            <span class="img-add-icon">+</span>
+            <span>上传营业执照</span>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- 银行卡信息 -->
+    <div class="section-divider">银行卡信息</div>
+    <div class="sub-type" style="margin-bottom:4px">
+      <div class="st active" id="ctBankDomestic" onclick="setCertBank('domestic')">国内银行卡</div>
+      <div class="st" id="ctBankOverseas" onclick="setCertBank('overseas')">海外银行卡</div>
+    </div>
+    <div class="form-item">
+      <label class="form-label"><span>开户名称</span><span class="req">*</span></label>
+      <input class="form-input" id="certBankName" placeholder="请输入开户名称">
+      <div class="form-hint">请与银行开户资料一致，勿用拼音或自行翻译。</div>
+    </div>
+    <div class="form-item">
+      <label class="form-label"><span>开户账号</span><span class="req">*</span></label>
+      <input class="form-input" id="certBankAccount" placeholder="请输入开户账号">
+    </div>
+    <div class="form-item">
+      <label class="form-label"><span>开户行</span><span class="req">*</span></label>
+      <input class="form-input" id="certBank" placeholder="请输入开户行">
+      <div class="form-hint">请填写开户银行名称（含分行信息，如适用）。</div>
+    </div>
+
+    <!-- 海外银行卡补充 -->
+    <div id="certOverseasBlock" style="display:none">
+      <div class="form-item">
+        <label class="form-label"><span>收款人地址</span><span class="req">*</span></label>
+        <input class="form-input" id="certPayeeAddr" placeholder="请输入收款人地址">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>开户行地址</span><span class="req">*</span></label>
+        <input class="form-input" id="certBankAddr" placeholder="请输入开户行地址">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>BIC / SWIFT</span><span class="req">*</span></label>
+        <input class="form-input" id="certSwift" placeholder="请输入 BIC / SWIFT 代码">
+      </div>
+      <div class="form-item">
+        <label class="form-label"><span>IBAN</span><span class="req">*</span></label>
+        <input class="form-input" id="certIban" placeholder="请输入 IBAN">
+      </div>
+    </div>
+
+    <div class="section-divider">其它信息</div>
     <div class="form-item">
       <label class="form-label"><span>商务</span><span class="req">*</span></label>
       <select class="form-input" id="certBusiness">
@@ -631,58 +728,6 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <option>泰瑞</option>
         <option>大料</option>
       </select>
-    </div>
-
-    <!-- 海外主体信息 -->
-    <div class="section-divider">海外主体信息</div>
-    <div class="form-hint" style="margin:0 0 14px">主要用于后续合同签署、收款</div>
-    <div class="form-item">
-      <label class="form-label"><span>海外公司全称</span><span class="req">*</span></label>
-      <input class="form-input" id="certCompany" placeholder="请输入海外公司全称">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系地址</span><span class="req">*</span></label>
-      <input class="form-input" id="certContactAddr" placeholder="请输入联系地址">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系人</span><span class="req">*</span></label>
-      <input class="form-input" id="certContact" placeholder="请输入联系人">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系电话</span><span class="req">*</span></label>
-      <input class="form-input" id="certContactPhone" placeholder="请输入联系电话">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系邮箱</span><span class="req">*</span></label>
-      <input class="form-input" id="certContactEmail" placeholder="请输入联系邮箱">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户名称</span><span class="req">*</span></label>
-      <input class="form-input" id="certBankName" placeholder="请输入开户名称">
-      <div class="form-hint">请使用标准英文填写，并与银行开户资料一致；勿用拼音或自行翻译。</div>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户账号</span><span class="req">*</span></label>
-      <input class="form-input" id="certBankAccount" placeholder="请输入开户账号">
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户银行</span><span class="req">*</span></label>
-      <input class="form-input" id="certBank" placeholder="请输入开户银行">
-      <div class="form-hint">请使用标准英文填写银行名称（含分行信息，如适用），并与开户资料一致。</div>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>公司地址</span><span class="req">*</span></label>
-      <input class="form-input" id="certCompanyAddrEn" placeholder="请输入公司地址">
-      <div class="form-hint">请使用标准英文填写，并与注册/开户资料一致；勿用拼音或自行翻译。</div>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>银行地址</span><span class="req">*</span></label>
-      <input class="form-input" id="certBankAddrEn" placeholder="请输入银行地址">
-      <div class="form-hint">请使用标准英文填写，并与银行开户资料一致；勿用拼音或自行翻译。</div>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>银行Swift代码</span><span class="req">*</span></label>
-      <input class="form-input" id="certSwift" placeholder="请输入银行Swift代码">
     </div>
 
     <div class="notice notice-warn" style="margin-top:16px">
@@ -1623,11 +1668,108 @@ document.addEventListener('click', function (e) {
     }
   }
 
+  // ========== 主体类型 / 银行卡类型 ==========
+  var CERT_TYPE = 'personal';   // personal | company
+  var CERT_BANK = 'domestic';   // domestic | overseas
+
+  function setCertType(type) {
+    CERT_TYPE = type;
+    document.getElementById('ctTypePersonal').classList.toggle('active', type === 'personal');
+    document.getElementById('ctTypeCompany').classList.toggle('active', type === 'company');
+    document.getElementById('certPersonBlock').style.display = type === 'personal' ? '' : 'none';
+    document.getElementById('certCompanyBlock').style.display = type === 'company' ? '' : 'none';
+  }
+
+  function setCertBank(region) {
+    CERT_BANK = region;
+    document.getElementById('ctBankDomestic').classList.toggle('active', region === 'domestic');
+    document.getElementById('ctBankOverseas').classList.toggle('active', region === 'overseas');
+    document.getElementById('certOverseasBlock').style.display = region === 'overseas' ? '' : 'none';
+  }
+
+  function certVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
   function openCert() {
+    var saved = null;
+    try { saved = JSON.parse(__safeGet('cp_cert_data') || 'null'); } catch (e) {}
+    if (saved) {
+      setCertType(saved.certType || 'personal');
+      setCertBank(saved.bankRegion || 'domestic');
+      var map = {
+        certPersonName: 'personName', certIdNo: 'idNo', certPAddr: 'pAddr', certPPhone: 'pPhone', certPEmail: 'pEmail',
+        certCompanyName: 'companyName', certCreditCode: 'creditCode', certCAddr: 'cAddr', certCContact: 'contact',
+        certCPhone: 'cPhone', certCEmail: 'cEmail',
+        certBankName: 'bankName', certBankAccount: 'bankAccount', certBank: 'bankBranch',
+        certPayeeAddr: 'payeeAddr', certBankAddr: 'bankAddr', certSwift: 'swift', certIban: 'iban'
+      };
+      Object.keys(map).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = saved[map[id]] || '';
+      });
+      if (saved.business) document.getElementById('certBusiness').value = saved.business;
+      if (saved.bizLicense) { BIZ_LICENSE = { name: saved.bizLicense }; renderBizLicense(); }
+    } else {
+      setCertType('personal');
+      setCertBank('domestic');
+    }
     openModal('certModal');
   }
 
   function submitCert() {
+    var type = CERT_TYPE;
+    var data = { certType: type, bankRegion: CERT_BANK, business: document.getElementById('certBusiness').value };
+
+    if (type === 'personal') {
+      data.personName = certVal('certPersonName');
+      data.idNo = certVal('certIdNo');
+      data.pAddr = certVal('certPAddr');
+      data.pPhone = certVal('certPPhone');
+      data.pEmail = certVal('certPEmail');
+      if (!data.personName) { showToast('请输入姓名', 'err'); return; }
+      if (!data.idNo) { showToast('请输入身份证号', 'err'); return; }
+      if (!data.pAddr) { showToast('请输入联系地址', 'err'); return; }
+      if (!data.pPhone) { showToast('请输入联系电话', 'err'); return; }
+      if (!data.pEmail) { showToast('请输入联系邮箱', 'err'); return; }
+    } else {
+      data.companyName = certVal('certCompanyName');
+      data.creditCode = certVal('certCreditCode');
+      data.cAddr = certVal('certCAddr');
+      data.contact = certVal('certCContact');
+      data.cPhone = certVal('certCPhone');
+      data.cEmail = certVal('certCEmail');
+      data.bizLicense = BIZ_LICENSE ? BIZ_LICENSE.name : '';
+      if (!data.companyName) { showToast('请输入企业名称', 'err'); return; }
+      if (!data.creditCode) { showToast('请输入统一社会信用代码 / 公司注册号码', 'err'); return; }
+      if (!data.cAddr) { showToast('请输入联系地址', 'err'); return; }
+      if (!data.contact) { showToast('请输入联系人', 'err'); return; }
+      if (!data.cPhone) { showToast('请输入联系电话', 'err'); return; }
+      if (!data.cEmail) { showToast('请输入联系邮箱', 'err'); return; }
+      if (!data.bizLicense) { showToast('请上传营业执照', 'err'); return; }
+    }
+
+    data.bankName = certVal('certBankName');
+    data.bankAccount = certVal('certBankAccount');
+    data.bankBranch = certVal('certBank');
+    if (!data.bankName) { showToast('请输入开户名称', 'err'); return; }
+    if (!data.bankAccount) { showToast('请输入开户账号', 'err'); return; }
+    if (!data.bankBranch) { showToast('请输入开户行', 'err'); return; }
+    if (CERT_BANK === 'overseas') {
+      data.payeeAddr = certVal('certPayeeAddr');
+      data.bankAddr = certVal('certBankAddr');
+      data.swift = certVal('certSwift');
+      data.iban = certVal('certIban');
+      if (!data.payeeAddr) { showToast('请输入收款人地址', 'err'); return; }
+      if (!data.bankAddr) { showToast('请输入开户行地址', 'err'); return; }
+      if (!data.swift) { showToast('请输入 BIC / SWIFT', 'err'); return; }
+      if (!data.iban) { showToast('请输入 IBAN', 'err'); return; }
+    }
+    if (!data.business) { showToast('请选择商务', 'err'); return; }
+
+    __safeSet('cp_cert_data', JSON.stringify(data));
+
     closeModal('certModal');
     // 状态切换为「认证信息审核中」
     __safeSet('cp_cert', 'reviewing');

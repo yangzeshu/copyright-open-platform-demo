@@ -182,6 +182,12 @@ input, select, textarea { font-family: inherit; font-size: 14px; }
 
 /* ---------- 表单 ---------- */
 .form-item { margin-bottom: 18px; }
+.sub-type { display: flex; gap: 10px; }
+.sub-type .st { flex: 1; border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 12px;
+  cursor: pointer; text-align: center; font-size: 13px; color: var(--text-2); transition: all .15s; }
+.sub-type .st.active { border-color: var(--brand); background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+.section-divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; font-size: 14px; font-weight: 600; color: var(--text); }
+.section-divider::before { content: ''; width: 3px; height: 16px; background: var(--brand); border-radius: 2px; }
 .form-label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 7px; }
 .form-label .req { color: var(--danger); margin-left: 2px; }
 .form-input {
@@ -709,25 +715,47 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   </div>
 </div>
 
-<!-- 编辑主体弹窗（仅海外主体信息） -->
+<!-- 编辑主体弹窗 -->
 <div class="modal-mask" id="certEditModal">
-  <div class="modal" style="width:620px">
+  <div class="modal" style="width:640px">
     <div class="modal-head">
       <div class="modal-title">编辑主体信息</div>
       <span class="modal-close" onclick="closeModal('certEditModal')"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
     </div>
     <div class="modal-body">
-      <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">仅可编辑海外主体信息（用于合同签署与收款）</div>
-      <div class="form-item">
-        <label class="form-label">海外公司全称<span class="req">*</span></label>
-        <input type="text" class="ant-input" id="ceCompany" style="width:100%">
+      <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">主体类型：<b id="ceTypeLabel">企业</b>（提交后不可修改，如客户类型错误需客户重新提交认证）</div>
+
+      <div id="cePersonBlock" style="display:none">
+        <div class="form-row">
+          <div class="form-item">
+            <label class="form-label">姓名<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="cePersonName" style="width:100%">
+          </div>
+          <div class="form-item">
+            <label class="form-label">身份证号<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="ceIdNo" style="width:100%">
+          </div>
+        </div>
       </div>
+
+      <div id="ceCompanyBlock">
+        <div class="form-item">
+          <label class="form-label">企业名称<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="ceCompany" style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">统一社会信用代码 / 公司注册号码<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="ceCreditCode" style="width:100%">
+        </div>
+      </div>
+
+      <div class="section-divider">联系信息</div>
       <div class="form-item">
         <label class="form-label">联系地址<span class="req">*</span></label>
         <input type="text" class="ant-input" id="ceContactAddr" style="width:100%">
       </div>
       <div class="form-row">
-        <div class="form-item">
+        <div class="form-item" id="ceContactWrap">
           <label class="form-label">联系人<span class="req">*</span></label>
           <input type="text" class="ant-input" id="ceContact" style="width:100%">
         </div>
@@ -740,31 +768,46 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <label class="form-label">联系邮箱<span class="req">*</span></label>
         <input type="text" class="ant-input" id="ceContactEmail" style="width:100%">
       </div>
-      <div class="form-item">
-        <label class="form-label">开户名称<span class="req">*</span></label>
-        <input type="text" class="ant-input" id="ceBankName" style="width:100%">
+
+      <div class="section-divider">银行卡信息</div>
+      <div class="sub-type" style="margin-bottom:10px">
+        <div class="st active" id="ceBankDomestic" onclick="setCeBank('domestic')">国内银行卡</div>
+        <div class="st" id="ceBankOverseas" onclick="setCeBank('overseas')">海外银行卡</div>
       </div>
       <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">开户名称<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="ceBankName" style="width:100%">
+        </div>
         <div class="form-item">
           <label class="form-label">开户账号<span class="req">*</span></label>
           <input type="text" class="ant-input" id="ceBankAccount" style="width:100%">
         </div>
-        <div class="form-item">
-          <label class="form-label">银行Swift代码<span class="req">*</span></label>
-          <input type="text" class="ant-input" id="ceSwift" style="width:100%">
-        </div>
       </div>
       <div class="form-item">
-        <label class="form-label">开户银行<span class="req">*</span></label>
+        <label class="form-label">开户行<span class="req">*</span></label>
         <input type="text" class="ant-input" id="ceBank" style="width:100%">
       </div>
-      <div class="form-item">
-        <label class="form-label">公司地址<span class="req">*</span></label>
-        <input type="text" class="ant-input" id="ceCompanyAddrEn" style="width:100%">
-      </div>
-      <div class="form-item" style="margin-bottom:0">
-        <label class="form-label">银行地址<span class="req">*</span></label>
-        <input type="text" class="ant-input" id="ceBankAddrEn" style="width:100%">
+
+      <div id="ceOverseasBlock" style="display:none">
+        <div class="form-item">
+          <label class="form-label">收款人地址<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="cePayeeAddr" style="width:100%">
+        </div>
+        <div class="form-item">
+          <label class="form-label">开户行地址<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="ceBankAddr" style="width:100%">
+        </div>
+        <div class="form-row">
+          <div class="form-item">
+            <label class="form-label">BIC / SWIFT<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="ceSwift" style="width:100%">
+          </div>
+          <div class="form-item" style="margin-bottom:0">
+            <label class="form-label">IBAN<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="ceIban" style="width:100%">
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1859,7 +1902,8 @@ var DEMO_ACCOUNTS = [
   { id: '1001', nickname: '光影工场', email: 'guang***@163.com', phone: '138****6688', plainEmail: 'guangying@163.com', plainPhone: '13812346688', status: 'enabled', registerTime: '2026-06-01 09:00:00' },
   { id: '1002', nickname: '新锐工作室', email: 'xinru***@qq.com', phone: '159****2211', plainEmail: 'xinrui@qq.com', plainPhone: '15912342211', status: 'enabled', registerTime: '2026-08-15 14:00:00' },
   { id: '1003', nickname: '追光传媒', email: 'zhui***@126.com', phone: '137****3355', plainEmail: 'zhuiguang@126.com', plainPhone: '13712343355', status: 'enabled', registerTime: '2026-07-01 10:00:00' },
-  { id: '1004', nickname: '梦工厂传媒', email: 'meng***@163.com', phone: '186****9988', plainEmail: 'menggongchang@163.com', plainPhone: '18612349988', status: 'disabled', registerTime: '2026-05-20 09:00:00' }
+  { id: '1004', nickname: '梦工厂传媒', email: 'meng***@163.com', phone: '186****9988', plainEmail: 'menggongchang@163.com', plainPhone: '18612349988', status: 'disabled', registerTime: '2026-05-20 09:00:00' },
+  { id: '1005', nickname: '星辰短剧', email: 'xing***@163.com', phone: '137****3355', plainEmail: 'xingchen@163.com', plainPhone: '13712343355', status: 'enabled', registerTime: '2026-09-02 11:00:00' }
 ];
 
 // 主体演示数据（一个账号多个主体，每个主体独立认证 + 独立合同）
@@ -1941,9 +1985,37 @@ var DEMO_SUBJECTS = [
       swift: 'BKCHCNBJ', business: '泰瑞', businesses: ['泰瑞']
     },
     exclusiveRate: '28', nonExclusiveRate: '18'
+  },
+  {
+    subjectId: 'SUB1005-01', accountId: '1005', subjectName: '王小明（个人）', subjectType: 'personal', isDefault: true,
+    certStatus: 'pending', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-12-10 09:00:00',
+    cert: {
+      certType: 'personal', bankRegion: 'domestic',
+      personName: '王小明', idNo: '3301**********1234',
+      contactAddr: '杭州市拱墅区莫干山路100号', contactPhone: '13712343355', contactEmail: 'wangxiaoming@163.com',
+      bankName: '王小明', bankAccount: '6217000000000000', bankBranch: '中国建设银行杭州分行',
+      business: '芋头', businesses: ['芋头']
+    },
+    exclusiveRate: '', nonExclusiveRate: ''
   }
-
 ];
+
+// 兼容补全：老数据缺新字段时给出默认值
+DEMO_SUBJECTS.forEach(function (s, i) {
+  var c = s.cert || {};
+  if (!c.certType) c.certType = (s.subjectType === 'personal') ? 'personal' : 'company';
+  if (!c.bankRegion) c.bankRegion = c.swift ? 'overseas' : 'domestic';
+  if (c.certType === 'company') {
+    if (!c.companyName) c.companyName = c.company || c.domesticCompanyName;
+    if (!c.creditCode) c.creditCode = '91330100MA2B' + ('00000' + (i + 1)).slice(-5);
+  }
+  if (!c.bankBranch) c.bankBranch = c.bankEn;
+  if (c.bankRegion === 'overseas') {
+    if (!c.payeeAddr) c.payeeAddr = c.companyAddrEn;
+    if (!c.bankAddr) c.bankAddr = c.bankAddrEn;
+    if (!c.iban) c.iban = 'CN00' + ('00000000' + (i + 1)).slice(-8);
+  }
+});
 
 // ============================================================
 </script>
@@ -2084,7 +2156,9 @@ var DEMO_SUBJECTS = [
     tbody.innerHTML = list.map(function (s) {
       var a = accountOfSubject(s);
       var checked = selected.indexOf(s.subjectId) !== -1;
-      var subjectCell = '<div class="cell-main">' + (s.cert.company || s.subjectName) + '</div>';
+      var isPerson = (s.cert.certType === 'personal');
+      var subjectCell = '<div class="cell-main">' + (isPerson ? (s.cert.personName || s.cert.company) : (s.cert.company || s.subjectName)) + '</div>' +
+        '<div class="cell-sub">' + (isPerson ? '<span class="tag tag-blue">个人</span>' : '<span class="tag tag-purple">企业</span>') + '</div>';
       var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + a.id + '\')">' +
         '<div class="cell-main">' + a.nickname + '（' + a.id + '）</div>' +
         '<div class="cell-sub">' + (s.cert.domesticCompanyName || '—') + '</div>' +
@@ -2157,42 +2231,101 @@ var DEMO_SUBJECTS = [
 
   // ========== 编辑主体（仅海外主体信息） ==========
   var certEditId = null;
-  var CERT_EDIT_FIELDS = [
-    ['ceCompany', 'company'],
-    ['ceContactAddr', 'contactAddr'],
-    ['ceContact', 'contact'],
-    ['ceContactPhone', 'contactPhone'],
-    ['ceContactEmail', 'contactEmail'],
-    ['ceBankName', 'bankName'],
-    ['ceBankAccount', 'bankAccount'],
-    ['ceBank', 'bankEn'],
-    ['ceCompanyAddrEn', 'companyAddrEn'],
-    ['ceBankAddrEn', 'bankAddrEn'],
-    ['ceSwift', 'swift']
-  ];
+  var CE_TYPE = 'company';
+  var CE_BANK = 'domestic';
+  var certEditId = null;
+
+  function setCeType(t) {
+    CE_TYPE = t;
+    document.getElementById('ceTypeLabel').textContent = (t === 'personal' ? '个人' : '企业');
+    document.getElementById('cePersonBlock').style.display = (t === 'personal') ? '' : 'none';
+    document.getElementById('ceCompanyBlock').style.display = (t === 'company') ? '' : 'none';
+    document.getElementById('ceContactWrap').style.display = (t === 'company') ? '' : 'none';
+  }
+
+  function setCeBank(r) {
+    CE_BANK = r;
+    document.getElementById('ceBankDomestic').classList.toggle('active', r === 'domestic');
+    document.getElementById('ceBankOverseas').classList.toggle('active', r === 'overseas');
+    document.getElementById('ceOverseasBlock').style.display = (r === 'overseas') ? '' : 'none';
+  }
+
+  function ceSet(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.value = v || '';
+  }
+  function ceVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
   function openCertEdit(subjectId) {
     var s = findSubject(subjectId);
     if (!s) return;
     certEditId = subjectId;
     var c = s.cert || {};
-    CERT_EDIT_FIELDS.forEach(function (f) {
-      document.getElementById(f[0]).value = c[f[1]] || '';
-    });
+    var type = c.certType || 'company';
+    var bank = c.bankRegion || (c.swift ? 'overseas' : 'domestic');
+    setCeType(type);
+    setCeBank(bank);
+    ceSet('cePersonName', c.personName || (type === 'personal' ? c.company : ''));
+    ceSet('ceIdNo', c.idNo);
+    ceSet('ceCompany', c.companyName || c.company || c.domesticCompanyName);
+    ceSet('ceCreditCode', c.creditCode);
+    ceSet('ceContactAddr', c.contactAddr);
+    ceSet('ceContact', c.contact);
+    ceSet('ceContactPhone', c.contactPhone);
+    ceSet('ceContactEmail', c.contactEmail);
+    ceSet('ceBankName', c.bankName);
+    ceSet('ceBankAccount', c.bankAccount);
+    ceSet('ceBank', c.bankBranch || c.bankEn);
+    ceSet('cePayeeAddr', c.payeeAddr || c.companyAddrEn);
+    ceSet('ceBankAddr', c.bankAddr || c.bankAddrEn);
+    ceSet('ceSwift', c.swift);
+    ceSet('ceIban', c.iban);
     openModal('certEditModal');
   }
+
   function confirmCertEdit() {
     var s = findSubject(certEditId);
     if (!s) return;
     var vals = {};
-    for (var i = 0; i < CERT_EDIT_FIELDS.length; i++) {
-      var el = document.getElementById(CERT_EDIT_FIELDS[i][0]);
-      var v = el.value.trim();
-      if (!v) {
-        showToast('请填写' + el.parentElement.querySelector('.form-label').textContent.replace('*', ''), 'err');
-        el.focus();
-        return;
-      }
-      vals[CERT_EDIT_FIELDS[i][1]] = v;
+    var need = [];
+    if (CE_TYPE === 'personal') {
+      vals.personName = ceVal('cePersonName');
+      vals.idNo = ceVal('ceIdNo');
+      vals.company = vals.personName;
+      vals.contact = vals.personName;
+      need = [['姓名', vals.personName], ['身份证号', vals.idNo]];
+    } else {
+      vals.companyName = ceVal('ceCompany');
+      vals.creditCode = ceVal('ceCreditCode');
+      vals.company = vals.companyName;
+      vals.contact = ceVal('ceContact');
+      need = [['企业名称', vals.companyName], ['统一社会信用代码 / 公司注册号码', vals.creditCode], ['联系人', vals.contact]];
+    }
+    vals.certType = CE_TYPE;
+    vals.bankRegion = CE_BANK;
+    vals.contactAddr = ceVal('ceContactAddr');
+    vals.contactPhone = ceVal('ceContactPhone');
+    vals.contactEmail = ceVal('ceContactEmail');
+    vals.bankName = ceVal('ceBankName');
+    vals.bankAccount = ceVal('ceBankAccount');
+    vals.bankBranch = ceVal('ceBank');
+    vals.bankEn = vals.bankBranch;
+    need = need.concat([['联系地址', vals.contactAddr], ['联系电话', vals.contactPhone], ['联系邮箱', vals.contactEmail],
+      ['开户名称', vals.bankName], ['开户账号', vals.bankAccount], ['开户行', vals.bankBranch]]);
+    if (CE_BANK === 'overseas') {
+      vals.payeeAddr = ceVal('cePayeeAddr');
+      vals.bankAddr = ceVal('ceBankAddr');
+      vals.swift = ceVal('ceSwift');
+      vals.iban = ceVal('ceIban');
+      need = need.concat([['收款人地址', vals.payeeAddr], ['开户行地址', vals.bankAddr], ['BIC / SWIFT', vals.swift], ['IBAN', vals.iban]]);
+    } else {
+      vals.payeeAddr = ''; vals.bankAddr = ''; vals.swift = ''; vals.iban = '';
+    }
+    for (var i = 0; i < need.length; i++) {
+      if (!need[i][1]) { showToast('请填写' + need[i][0], 'err'); return; }
     }
     s.cert = s.cert || {};
     for (var k in vals) s.cert[k] = vals[k];
@@ -2200,6 +2333,7 @@ var DEMO_SUBJECTS = [
     renderList();
     showToast('主体信息已保存', 'ok');
   }
+
 
   // ========== 编辑商务（列表所有数据可用；仅商务，可输入匹配的单选下拉） ==========
   var bizEditSubjectId = null;
@@ -2343,25 +2477,37 @@ var DEMO_SUBJECTS = [
   }
 
   function renderCertBlock(cert) {
+    var isPerson = cert.certType === 'personal';
+    var isOverseas = cert.bankRegion === 'overseas';
     var html = '';
-    html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">国内主体信息</div>';
-    html += '<div style="font-size:12px;color:var(--text-3);margin:6px 0 4px">主要用于资质认证审核，不会用于后续签约</div>';
-    html += certField('国内公司名称', cert.domesticCompanyName);
-    html += certField('营业执照', cert.bizLicense ? '<span class="tag tag-gray" style="margin:0">' + cert.bizLicense + '</span>' : '');
-    html += certField('商务', (cert.businesses || [cert.business]).join('、'));
-    html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">海外主体信息</div>';
-    html += '<div style="font-size:12px;color:var(--text-3);margin:6px 0 4px">主要用于后续合同签署、收款</div>';
-    html += certField('海外公司全称', cert.company);
-    html += certField('联系地址', cert.contactAddr);
-    html += certField('联系人', cert.contact);
-    html += certField('联系电话', cert.contactPhone);
-    html += certField('联系邮箱', cert.contactEmail);
+    html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">主体信息</div>';
+    html += certField('主体类型', isPerson ? '个人' : '企业');
+    if (isPerson) {
+      html += certField('姓名', cert.personName || cert.company);
+      html += certField('身份证号', cert.idNo);
+      html += certField('联系地址', cert.contactAddr);
+      html += certField('联系电话', cert.contactPhone);
+      html += certField('联系邮箱', cert.contactEmail);
+    } else {
+      html += certField('企业名称', cert.companyName || cert.company || cert.domesticCompanyName);
+      html += certField('统一社会信用代码 / 公司注册号码', cert.creditCode || cert.domesticCompanyName);
+      html += certField('联系地址', cert.contactAddr);
+      html += certField('联系人', cert.contact);
+      html += certField('联系电话', cert.contactPhone);
+      html += certField('联系邮箱', cert.contactEmail);
+      html += certField('营业执照', cert.bizLicense ? '<span class="tag tag-gray" style="margin:0">' + cert.bizLicense + '</span>' : '');
+    }
+    html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">银行卡信息（' + (isOverseas ? '海外银行卡' : '国内银行卡') + '）</div>';
     html += certField('开户名称', cert.bankName);
     html += certField('开户账号', cert.bankAccount);
-    html += certField('开户银行', cert.bankEn);
-    html += certField('公司地址', cert.companyAddrEn);
-    html += certField('银行地址', cert.bankAddrEn);
-    html += certField('银行Swift代码', cert.swift);
+    html += certField('开户行', cert.bankBranch || cert.bankEn);
+    if (isOverseas) {
+      html += certField('收款人地址', cert.payeeAddr || cert.companyAddrEn);
+      html += certField('开户行地址', cert.bankAddr || cert.bankAddrEn);
+      html += certField('BIC / SWIFT', cert.swift);
+      html += certField('IBAN', cert.iban);
+    }
+    html += certField('商务', (cert.businesses || [cert.business]).join('、'));
     return html;
   }
   function certField(label, value) {
