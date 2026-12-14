@@ -664,6 +664,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
                 <option value="personal">个人</option>
               </select>
             </div>
+            <div class="search-item">
+              <label>主体身份</label>
+              <select class="ant-input" id="searchIdentity" style="width:110px">
+                <option value="">全部</option>
+                <option value="国内">国内</option>
+                <option value="海外">海外</option>
+              </select>
+            </div>
             <!-- 审核状态（仅全部子页，默认外显） -->
             <div class="search-item" id="statusWrap" style="display:none">
               <label>审核状态</label>
@@ -1619,7 +1627,7 @@ function pb(company, addr, contact, phone, email, bankName, bankAccount, bankEn)
 
 var DEMO_CONTRACTS = [
   {
-    no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_分成+60%算力补贴+1500激励', coopKind: '承制剧', status: 'generating', business: '禾呈',
+    no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_分成+60%算力补贴+1500激励', coopKind: '承制剧', status: 'generating', business: '禾呈', identity: '国内',
     certType: 'personal', bankRegion: 'domestic', idNo: '330106199203031234',
     cert: {
       certType: 'personal', bankRegion: 'domestic',
@@ -1640,7 +1648,7 @@ var DEMO_CONTRACTS = [
     refillReason: ''
   },
   {
-    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '剧本_分成', coopKind: '剧本', status: 'refill', business: '冰雨',
+    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '剧本_分成', coopKind: '剧本', status: 'refill', business: '冰雨', identity: '国内',
     accountName: '梦工厂传媒', accountId: '1004',
     subjectName: '杭州梦工厂传媒有限公司', subjectId: 'SUB1004-01', subjectType: 'company', contactName: '王芳', contactPhone: '18612349988',
     generateTime: '2026-09-05 11:30:00', signTime: '',
@@ -1654,7 +1662,7 @@ var DEMO_CONTRACTS = [
     refillReason: '合同信息有误，请核对后重新提交'
   },
   {
-    no: 'HT202609-004', company: 'Hangzhou Guangying Yinghua Network Technology Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_5000承制费+分成+60%算力补贴', coopKind: '承制剧', status: 'pending', business: '泰瑞',
+    no: 'HT202609-004', company: 'Hangzhou Guangying Yinghua Network Technology Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_5000承制费+分成+60%算力补贴', coopKind: '承制剧', status: 'pending', business: '泰瑞', identity: '海外',
     accountName: '光影工场', accountId: '1001',
     subjectName: '杭州光影映画网络科技有限公司', subjectId: 'SUB1001-02', subjectType: 'company', contactName: '刘洋', contactPhone: '13512347766',
     generateTime: '2026-09-10 14:00:00', signTime: '',
@@ -1668,7 +1676,7 @@ var DEMO_CONTRACTS = [
     refillReason: ''
   },
   {
-    no: 'HT202609-005', company: 'Hangzhou Zhuiguang Culture Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '成品剧_分成', coopKind: '成品剧', status: 'done', business: '大料',
+    no: 'HT202609-005', company: 'Hangzhou Zhuiguang Culture Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '成品剧_分成', coopKind: '成品剧', status: 'done', business: '大料', identity: '国内',
     accountName: '追光传媒', accountId: '1003',
     subjectName: '杭州追光文化传媒有限公司', subjectId: 'SUB1003-01', subjectType: 'company', contactName: '王小明', contactPhone: '13712343355',
     generateTime: '2026-09-01 09:00:00', signTime: '2026-09-07 10:05:58',
@@ -1682,7 +1690,7 @@ var DEMO_CONTRACTS = [
     refillReason: ''
   },
   {
-    no: 'HT202609-006', company: 'Wang Xiaoming', docs: ['framework', 'nda'], coopType: '成品剧_分成', coopKind: '成品剧', status: 'done', business: '芋头',
+    no: 'HT202609-006', company: 'Wang Xiaoming', docs: ['framework', 'nda'], coopType: '成品剧_分成', coopKind: '成品剧', status: 'done', business: '芋头', identity: '海外',
     certType: 'personal', bankRegion: 'overseas',
     cert: {
       certType: 'personal', bankRegion: 'overseas',
@@ -2621,6 +2629,7 @@ var DEMO_ACCOUNTS = [
     var phone = document.getElementById('searchPhone').value.trim();
     var business = document.getElementById('searchBusiness').value;
     var certType = document.getElementById('searchCertType').value;
+    var identity = document.getElementById('searchIdentity').value;
     var tpl = document.getElementById('searchTpl').value.trim();
     var kind = document.getElementById('searchKind').value;
     var reviewer = document.getElementById('searchReviewerHidden').value;
@@ -2634,6 +2643,7 @@ var DEMO_ACCOUNTS = [
       if (account && (c.accountName + '(' + c.accountId + ')') !== account) return false;
       if (subjectName && c.company.indexOf(subjectName) === -1) return false;
       if (certType && (c.certType || 'company') !== certType) return false;
+      if (identity && (c.identity || '') !== identity) return false;
       if (phone && c.contactPhone.indexOf(phone) === -1) return false;
       if (business && c.business !== business) return false;
       if (sb.start && (!c.generateTime || c.generateTime < sb.start)) return false;
@@ -2659,6 +2669,7 @@ var DEMO_ACCOUNTS = [
     document.getElementById('searchAccountHidden').value = '';
     document.getElementById('searchSubjectName').value = '';
     document.getElementById('searchCertType').value = '';
+    document.getElementById('searchIdentity').value = '';
     document.getElementById('searchPhone').value = '';
     document.getElementById('searchBusiness').value = '';
     document.getElementById('searchReviewer').value = '';
@@ -3019,10 +3030,11 @@ var DEMO_ACCOUNTS = [
       '</div>';
       var isPersonCert = (c.certType === 'personal');
       var subjectTypeTag = '<span class="tag tag-blue">' + (isPersonCert ? '个人' : '企业') + '</span>';
+      var identityTag = c.identity ? '<span class="tag tag-blue" style="margin-left:6px">' + c.identity + '</span>' : '';
       var row = '<tr>' +
         '<td class="sticky-l2"><div class="cell-main">' + contractTitle(c) + '</div><div class="cell-sub">' + c.no + '</div></td>' +
         '<td>' + accountCell + '</td>' +
-        '<td><div style="white-space:normal">' + (c.company || '—') + '</div><div class="cell-sub">' + subjectTypeTag + '</div></td>' +
+        '<td><div style="white-space:normal">' + (c.company || '—') + '</div><div class="cell-sub">' + subjectTypeTag + identityTag + '</div></td>' +
         '<td>' + (c.contactName || '—') + '</td>' +
         '<td class="mono text-2">' + (c.contactPhone || '—') + '</td>' +
         '<td>' + (c.business || '—') + '</td>' +

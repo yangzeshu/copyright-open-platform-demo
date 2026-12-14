@@ -516,7 +516,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
   .table-wrap { overflow-x: auto; }
   /* 多商务后列宽不够，固定总宽改为横向滚动，避免文字折行 */
-  #subjectTable { width: 1560px; table-layout: fixed; }
+  #subjectTable { width: 1650px; table-layout: fixed; }
   /* 本页已无多选列，首列从 0 固定 */
   #subjectTable .sticky-l2 { left: 0; }
   .table { min-width: 1180px; }
@@ -576,6 +576,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
                 <option value="">全部</option>
                 <option value="company">企业</option>
                 <option value="personal">个人</option>
+              </select>
+            </div>
+            <div class="search-item">
+              <label>主体身份</label>
+              <select class="ant-input" id="searchIdentity" style="width:110px">
+                <option value="">全部</option>
+                <option value="国内">国内</option>
+                <option value="海外">海外</option>
               </select>
             </div>
             <!-- 审核状态（仅全部子页） -->
@@ -669,7 +677,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   </div>
 </div>
 
-<!-- 补充信息弹窗（通过时：展示补充信息单选，占位，后续业务方填充） -->
+<!-- 补充信息弹窗（通过时：选择主体身份） -->
 <div class="modal-mask" id="bizModal">
   <div class="modal">
     <div class="modal-head">
@@ -678,10 +686,10 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     </div>
     <div class="modal-body">
       <div class="form-item" style="margin-bottom:0">
-        <label class="form-label">补充信息<span class="req" style="color:var(--danger);margin-left:2px">*</span></label>
+        <label class="form-label">主体身份<span class="req" style="color:var(--danger);margin-left:2px">*</span></label>
         <div class="radio-group">
-          <label class="radio-item"><input type="radio" name="suppInfo" value="选项 A">选项 A</label>
-          <label class="radio-item"><input type="radio" name="suppInfo" value="选项 B">选项 B</label>
+          <label class="radio-item"><input type="radio" name="suppIdentity" value="国内">国内</label>
+          <label class="radio-item"><input type="radio" name="suppIdentity" value="海外">海外</label>
         </div>
       </div>
     </div>
@@ -1914,7 +1922,7 @@ var DEMO_ACCOUNTS = [
 var DEMO_SUBJECTS = [
   {
     subjectId: 'SUB1001-01', accountId: '1001', subjectName: '杭州光影映画文化传媒有限公司', subjectType: 'company', isDefault: true,
-    certStatus: 'certed', reviewer: '枥文', reviewStage: '', reviewTime: '2026-06-05 14:00:00', certSubmitTime: '2026-06-05 10:00:00',
+    certStatus: 'certed', identity: '海外', reviewer: '枥文', reviewStage: '', reviewTime: '2026-06-05 14:00:00', certSubmitTime: '2026-06-05 10:00:00',
     cert: {
       domesticCompanyName: '杭州光影映画文化传媒有限公司', bizLicense: '营业执照.jpg',
       company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.', contactAddr: '杭州市西湖区文三路100号',
@@ -1929,7 +1937,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1001-02', accountId: '1001', subjectName: '杭州光影映画网络科技有限公司', subjectType: 'company', isDefault: false,
-    certStatus: 'pending', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-09-13 09:00:00',
+    certStatus: 'pending', identity: '', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-09-13 09:00:00',
     cert: {
       domesticCompanyName: '杭州光影映画网络科技有限公司', bizLicense: '营业执照.jpg',
       company: 'Hangzhou Guangying Yinghua Network Technology Co., Ltd.', contactAddr: '杭州市西湖区文二路88号',
@@ -1944,7 +1952,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1002-01', accountId: '1002', subjectName: '杭州新锐文化传播有限公司', subjectType: 'company', isDefault: true,
-    certStatus: 'pending', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-09-11 09:30:00',
+    certStatus: 'pending', identity: '', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-09-11 09:30:00',
     cert: {
       domesticCompanyName: '杭州新锐文化传播有限公司', bizLicense: '营业执照.jpg',
       company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', contactAddr: '杭州市余杭区文一西路969号',
@@ -1959,7 +1967,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1003-01', accountId: '1003', subjectName: '杭州追光文化传媒有限公司', subjectType: 'company', isDefault: true,
-    certStatus: 'rejected', reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-10 15:00:00', certSubmitTime: '2026-09-10 09:00:00',
+    certStatus: 'rejected', identity: '国内', reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-10 15:00:00', certSubmitTime: '2026-09-10 09:00:00',
     rejectReason: '认证信息有误，请重新提交',
     cert: {
       domesticCompanyName: '杭州追光文化传媒有限公司', bizLicense: '营业执照.jpg',
@@ -1975,7 +1983,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1004-01', accountId: '1004', subjectName: '杭州梦工厂传媒有限公司', subjectType: 'company', isDefault: true,
-    certStatus: 'certed', reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-05-25 15:00:00', certSubmitTime: '2026-05-25 10:00:00',
+    certStatus: 'certed', identity: '国内', reviewer: '泰瑞', reviewStage: '', reviewTime: '2026-05-25 15:00:00', certSubmitTime: '2026-05-25 10:00:00',
     cert: {
       domesticCompanyName: '杭州梦工厂传媒有限公司', bizLicense: '营业执照.jpg',
       company: 'Hangzhou Dreamworks Media Co., Ltd.', contactAddr: '杭州市萧山区市心北路100号',
@@ -1990,7 +1998,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1005-01', accountId: '1005', subjectName: '王小明（个人）', subjectType: 'personal', isDefault: true,
-    certStatus: 'pending', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-12-10 09:00:00',
+    certStatus: 'pending', identity: '', reviewer: '', reviewStage: 'unclaimed', reviewTime: '', certSubmitTime: '2026-12-10 09:00:00',
     cert: {
       certType: 'personal', bankRegion: 'domestic',
       personName: '王小明', idNo: '3301**********1234',
@@ -2002,7 +2010,7 @@ var DEMO_SUBJECTS = [
   },
   {
     subjectId: 'SUB1006-01', accountId: '1002', subjectName: '李婷（个人）', subjectType: 'personal', isDefault: false,
-    certStatus: 'certed', reviewer: '禾呈', reviewStage: '', reviewTime: '2026-11-20 10:00:00', certSubmitTime: '2026-11-19 16:00:00',
+    certStatus: 'certed', identity: '海外', reviewer: '禾呈', reviewStage: '', reviewTime: '2026-11-20 10:00:00', certSubmitTime: '2026-11-19 16:00:00',
     cert: {
       certType: 'personal', bankRegion: 'overseas',
       personName: '李婷', idNo: '330106199203031234',
@@ -2090,6 +2098,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     var account = document.getElementById('searchAccountHidden').value;
     var subjectName = document.getElementById('searchSubjectName').value.trim();
     var certType = document.getElementById('searchCertType').value;
+    var identity = document.getElementById('searchIdentity').value;
     var email = document.getElementById('searchEmail').value.trim();
     var phone = document.getElementById('searchPhone').value.trim();
     var business = document.getElementById('searchBusiness').value;
@@ -2102,6 +2111,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
       if (account && (a.nickname + '(' + a.id + ')') !== account) return false;
       if (subjectName && s.subjectName.indexOf(subjectName) === -1) return false;
       if (certType && (s.cert.certType || 'company') !== certType) return false;
+      if (identity && (s.identity || '') !== identity) return false;
       if (email && a.email.indexOf(email) === -1) return false;
       if (phone && a.phone.indexOf(phone) === -1) return false;
       if (business && (s.cert.businesses || [s.cert.business]).indexOf(business) === -1) return false;
@@ -2124,6 +2134,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     document.getElementById('searchAccountHidden').value = '';
     document.getElementById('searchSubjectName').value = '';
     document.getElementById('searchCertType').value = '';
+    document.getElementById('searchIdentity').value = '';
     document.getElementById('searchEmail').value = '';
     document.getElementById('searchPhone').value = '';
     document.getElementById('searchBusiness').value = '';
@@ -2137,7 +2148,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   }
 
   function renderHead() {
-    var cols = [['主体', '170px'], ['主体类型', '90px'], ['所属账号', '140px'], ['手机号', '115px'], ['邮箱', '140px'], ['商务', '130px'], ['注册时间', '150px'], ['认证状态', '90px'], ['审核人', '70px'], ['提交认证时间', '150px'], ['审核时间', '150px'], ['操作', '159px']];
+    var cols = [['主体', '170px'], ['主体类型', '90px'], ['主体身份', '90px'], ['所属账号', '140px'], ['手机号', '115px'], ['邮箱', '140px'], ['商务', '130px'], ['注册时间', '150px'], ['认证状态', '90px'], ['审核人', '70px'], ['提交认证时间', '150px'], ['审核时间', '150px'], ['操作', '159px']];
     document.getElementById('tableHead').innerHTML = '<tr>' + cols.map(function (c) {
       if (c[0] === '主体') return '<th class="sticky-l2" style="width:' + c[1] + '">' + c[0] + '</th>';
       if (c[0] === '操作') return '<th class="th-op sticky-r" style="width:' + c[1] + '">' + c[0] + '</th>';
@@ -2320,7 +2331,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     renderHead();
 
     var tbody = document.getElementById('accountList');
-    var colSpan = 12;
+    var colSpan = 13;
     if (list.length === 0) {
       tbody.innerHTML = '<tr><td colspan="' + colSpan + '"><div class="empty"><div class="empty-text">暂无相关主体</div></div></td></tr>';
       return;
@@ -2330,12 +2341,14 @@ DEMO_SUBJECTS.forEach(function (s, i) {
       var isPerson = (s.cert.certType === 'personal');
       var subjectCell = '<div class="cell-main">' + (isPerson ? (s.cert.personName || s.cert.company) : (s.cert.company || s.subjectName)) + '</div>';
       var typeCell = '<span class="tag tag-blue">' + (isPerson ? '个人' : '企业') + '</span>';
+      var identityCell = s.identity ? s.identity : '—';
       var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + a.id + '\')">' +
         '<div class="cell-main">' + a.nickname + '（' + a.id + '）</div>' +
       '</div>';
       var row = '<tr>' +
         '<td class="sticky-l2">' + subjectCell + '</td>' +
         '<td>' + typeCell + '</td>' +
+        '<td>' + identityCell + '</td>' +
         '<td>' + accountCell + '</td>' +
         '<td class="mono text-2">' + a.phone + '</td>' +
         '<td class="text-2 mono">' + a.email + '</td>' +
@@ -2384,7 +2397,40 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   }
   function certPass() {
     currentBizIds = [currentSubjectId];
+    var radios = document.querySelectorAll('input[name="suppIdentity"]');
+    radios.forEach(function (r) { r.checked = false; });
+    var s = findSubject(currentSubjectId);
+    if (s && s.identity) {
+      radios.forEach(function (r) { if (r.value === s.identity) r.checked = true; });
+    }
     openModal('bizModal');
+  }
+
+  // 补充信息确认：写主体身份 + 认证通过
+  function confirmBiz() {
+    var checked = document.querySelector('input[name="suppIdentity"]:checked');
+    if (!checked) { showToast('请选择主体身份', 'err'); return; }
+    var identity = checked.value;
+    (currentBizIds || []).forEach(function (id) {
+      var sub = findSubject(id);
+      if (!sub) return;
+      sub.identity = identity;
+      sub.certStatus = 'certed';
+      sub.reviewer = CURRENT_OPERATOR;
+      sub.reviewTime = nowText();
+      sub.rejectReason = '';
+    });
+    closeModal('bizModal');
+    closeModal('certModal');
+    renderList();
+    showToast('已通过', 'ok');
+  }
+
+  function nowText() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
   function certReject() {
     currentRejectIds = [currentSubjectId];
