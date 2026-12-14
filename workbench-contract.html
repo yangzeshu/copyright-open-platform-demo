@@ -600,6 +600,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <option value="">请选择合作类型</option>
         <option value="承制剧">承制剧</option>
         <option value="成品剧">成品剧</option>
+        <option value="剧本">剧本</option>
       </select>
     </div>
 
@@ -611,39 +612,8 @@ textarea.form-input { resize: vertical; min-height: 90px; }
     </div>
 
     <div class="form-group-title" style="margin-top:0">签约信息</div>
-    <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">以下信息同步自认证信息，如有变更请直接修改</div>
-    <div class="form-item">
-      <label class="form-label"><span>乙方公司全称</span></label>
-      <input class="form-input" id="signCompany" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系地址</span></label>
-      <input class="form-input" id="signContactAddr" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系人</span></label>
-      <input class="form-input" id="signContact" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系电话</span></label>
-      <input class="form-input" id="signContactPhone" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>联系邮箱</span></label>
-      <input class="form-input" id="signContactEmail" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户名称</span></label>
-      <input class="form-input" id="signBankName" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户账号</span></label>
-      <input class="form-input" id="signBankAccount" disabled>
-    </div>
-    <div class="form-item">
-      <label class="form-label"><span>开户行</span></label>
-      <input class="form-input" id="signBank" disabled>
-    </div>
+    <div style="font-size:12px;color:var(--text-3);margin:0 0 14px">以下信息同步自认证信息，不可修改</div>
+    <div id="signCertBlock"></div>
 
     <div id="signCrewSection">
       <div class="form-group-title">制作团队</div>
@@ -1663,15 +1633,9 @@ document.addEventListener('click', function (e) {
     bizSel.innerHTML = '<option value="">请选择商务</option>' +
       BUSINESS_LIST.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
     bizSel.value = signBusiness || '';
-    // 默认读取认证信息填充 8 字段（可修改）
-    document.getElementById('signCompany').value = DEMO_USER.company;
-    document.getElementById('signContactAddr').value = DEMO_USER.contactAddr;
-    document.getElementById('signContact').value = DEMO_USER.contact;
-    document.getElementById('signContactPhone').value = DEMO_USER.contactPhone;
-    document.getElementById('signContactEmail').value = DEMO_USER.contactEmail;
-    document.getElementById('signBankName').value = DEMO_USER.bankName;
-    document.getElementById('signBankAccount').value = DEMO_USER.bankAccount;
-    document.getElementById('signBank').value = DEMO_USER.bankEn;
+    // 主体信息同步自认证数据（只读展示）
+    buildPartyB();
+    renderSignCertBlock();
     renderCrewForm();
     document.getElementById('signAgree').checked = false;
     openModal('fillModal');
@@ -1690,19 +1654,11 @@ document.addEventListener('click', function (e) {
     var kind = document.getElementById('signCoopKind').value;
     if (!kind) { showToast(t('请选择合作类型'), 'err'); return; }
     coopKind = kind;
-    // 收集 8 字段（demo 不校验必填，直接提交）
-    SIGN_PARTYB.company = document.getElementById('signCompany').value.trim() || SIGN_PARTYB.company;
-    SIGN_PARTYB.contactAddr = document.getElementById('signContactAddr').value.trim() || SIGN_PARTYB.contactAddr;
-    SIGN_PARTYB.contact = document.getElementById('signContact').value.trim() || SIGN_PARTYB.contact;
-    SIGN_PARTYB.contactPhone = document.getElementById('signContactPhone').value.trim() || SIGN_PARTYB.contactPhone;
-    SIGN_PARTYB.contactEmail = document.getElementById('signContactEmail').value.trim() || SIGN_PARTYB.contactEmail;
-    SIGN_PARTYB.bankName = document.getElementById('signBankName').value.trim() || SIGN_PARTYB.bankName;
-    SIGN_PARTYB.bankAccount = document.getElementById('signBankAccount').value.trim() || SIGN_PARTYB.bankAccount;
-    SIGN_PARTYB.bankEn = document.getElementById('signBank').value.trim() || SIGN_PARTYB.bankEn;
+    buildPartyB();
     if (kind === '承制剧') {
       collectCrew();
     } else {
-      // 成品剧不需要制作团队，清空团队信息
+      // 成品剧 / 剧本不需要制作团队，清空团队信息
       CREW_DEF.forEach(function (c) { SIGN_CREW[c.key] = { name: '', idNo: '' }; });
     }
     closeModal('fillModal');
@@ -1779,31 +1735,83 @@ document.addEventListener('click', function (e) {
     });
   }
 
-  var SIGN_FIELDS = [
-    { key: 'company', label: '乙方公司全称' },
-    { key: 'contactAddr', label: '联系地址' },
-    { key: 'contact', label: '联系人' },
-    { key: 'contactPhone', label: '联系电话' },
-    { key: 'contactEmail', label: '联系邮箱' },
-    { key: 'bankName', label: '开户名称' },
-    { key: 'bankAccount', label: '开户账号' },
-    { key: 'bankEn', label: '开户行' }
-  ];
-  var SIGN_PARTYB = {
-    company: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.',
+  // ========== 主体认证信息（同步自认证流程，个人 / 企业 × 国内 / 海外卡） ==========
+  var DEMO_CERT = {
+    certType: 'company', bankRegion: 'overseas',
+    companyName: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.',
+    creditCode: '91330100MA2BBBBBB',
+    personName: '', idNo: '',
     contactAddr: '杭州市西湖区文三路100号',
-    contact: '张伟',
-    contactPhone: '13812346688',
-    contactEmail: 'zhangwei@163.com',
+    contact: '张伟', contactPhone: '13812346688', contactEmail: 'zhangwei@163.com',
     bankName: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.',
     bankAccount: '6222000088888888',
-    bankEn: 'Industrial and Commercial Bank of China, Hangzhou Branch'
+    bankBranch: 'Industrial and Commercial Bank of China, Hangzhou Branch',
+    payeeAddr: 'No.100, Wensan Road, Xihu District, Hangzhou, China',
+    bankAddr: 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China',
+    swift: 'ICBKCNBJHZP', iban: 'CN11 2233 4455 6677'
   };
+  function loadCert() {
+    try {
+      var d = JSON.parse(localStorage.getItem('cp_cert_data') || 'null');
+      if (d && d.certType) return d;
+    } catch (e) {}
+    return DEMO_CERT;
+  }
+
+  // 主体信息字段清单：主体认证类型置首
+  function certFieldList(c) {
+    var isPerson = c.certType === 'personal';
+    var list = [{ label: '主体认证类型', value: isPerson ? '个人' : '企业' }];
+    if (isPerson) {
+      list.push({ label: '姓名', value: c.personName });
+      list.push({ label: '身份证号', value: c.idNo });
+    } else {
+      list.push({ label: '企业名称', value: c.companyName });
+      list.push({ label: '统一社会信用代码 / 公司注册号码', value: c.creditCode });
+    }
+    list.push({ label: '联系地址', value: c.contactAddr });
+    if (!isPerson) list.push({ label: '联系人', value: c.contact });
+    list.push({ label: '联系电话', value: c.contactPhone });
+    list.push({ label: '联系邮箱', value: c.contactEmail });
+    list.push({ label: '开户名称', value: c.bankName });
+    list.push({ label: '开户账号', value: c.bankAccount });
+    list.push({ label: '开户行', value: c.bankBranch });
+    if (c.bankRegion === 'overseas') {
+      list.push({ label: '收款人地址', value: c.payeeAddr });
+      list.push({ label: '开户行地址', value: c.bankAddr });
+      list.push({ label: 'BIC / SWIFT', value: c.swift });
+      list.push({ label: 'IBAN', value: c.iban });
+    }
+    return list;
+  }
+
+  function escAttr(v) { return String(v == null ? '' : v).replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+  var SIGN_PARTYB = { name: '', certType: '', fields: [] };
+
+  function buildPartyB() {
+    var c = loadCert();
+    var isPerson = c.certType === 'personal';
+    SIGN_PARTYB = {
+      name: isPerson ? (c.personName || '') : (c.companyName || ''),
+      certType: isPerson ? '个人' : '企业',
+      fields: certFieldList(c)
+    };
+  }
+
+  function renderSignCertBlock() {
+    var c = loadCert();
+    var html = certFieldList(c).map(function (f) {
+      return '<div class="form-item"><label class="form-label"><span>' + f.label + '</span></label>' +
+        '<input class="form-input" value="' + escAttr(f.value) + '" disabled></div>';
+    }).join('');
+    document.getElementById('signCertBlock').innerHTML = html;
+  }
   var AUTH_NO = 'HT202609-001';
 
   // 合同名称 = 主体名称 + 授权入驻合同（两份合同统一命名，模板仍可切换）
   function contractName(key) {
-    return SIGN_PARTYB.company + ' 授权入驻合同';
+    return SIGN_PARTYB.name + ' 授权入驻合同';
   }
 
   function fieldRow(label, value) {
@@ -1815,7 +1823,7 @@ document.addEventListener('click', function (e) {
     var html = '';
     html += fieldRow(t('合作类型'), coopKind || '—');
     html += fieldRow(t('商务'), signBusiness || '—');
-    SIGN_FIELDS.forEach(function (f) { html += fieldRow(f.label, SIGN_PARTYB[f.key]); });
+    SIGN_PARTYB.fields.forEach(function (f) { html += fieldRow(f.label, f.value); });
     if (coopKind === '承制剧') {
       CREW_DEF.forEach(function (c) {
         var v = SIGN_CREW[c.key] || {};
@@ -1834,9 +1842,9 @@ document.addEventListener('click', function (e) {
     html += '<div class="doc-title">' + doc.title + '</div>';
     html += '<div class="doc-no">' + t('合同编号') + '：' + AUTH_NO + '</div>';
     html += '<div class="doc-line">' + t('甲方') + '：NETSTORY PTE. LTD.（' + t('平台方') + '）</div>';
-    html += '<div class="doc-line">' + t('乙方') + '：' + SIGN_PARTYB.company + '</div>';
+    html += '<div class="doc-line">' + t('乙方') + '：' + SIGN_PARTYB.name + '</div>';
     html += '<div class="doc-h2">' + t('乙方') + '（' + t('生产方') + '）</div>';
-    SIGN_FIELDS.forEach(function (f) { html += '<div class="doc-p">' + f.label + '：' + (SIGN_PARTYB[f.key] || '—') + '</div>'; });
+    SIGN_PARTYB.fields.forEach(function (f) { html += '<div class="doc-p">' + f.label + '：' + (f.value || '—') + '</div>'; });
     doc.clauses.forEach(function (cl, i) {
       html += '<div class="doc-h2">' + t('第') + (i + 1) + t('条 ') + cl + '</div>';
       html += '<div class="doc-clause">（' + cl + t('条款内容，以法务定稿为准）') + '……</div>';

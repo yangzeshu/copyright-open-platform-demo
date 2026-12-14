@@ -656,6 +656,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
               <label>授权主体</label>
               <input type="text" class="ant-input" id="searchSubjectName" placeholder="请输入授权主体" style="width:170px">
             </div>
+            <div class="search-item">
+              <label>主体类型</label>
+              <select class="ant-input" id="searchCertType" style="width:110px">
+                <option value="">全部</option>
+                <option value="company">企业</option>
+                <option value="personal">个人</option>
+              </select>
+            </div>
             <!-- 审核状态（仅全部子页，默认外显） -->
             <div class="search-item" id="statusWrap" style="display:none">
               <label>审核状态</label>
@@ -805,6 +813,18 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
       <!-- 甲方信息（随合同一起落库） -->
       <div class="group-title">甲方信息</div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">签约主体<span class="req">*</span></label>
+          <select class="ant-input" id="muSigner" style="width:100%" onchange="onSignerChange('mu')">
+            <option value="">请选择签约主体</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">甲方通信地址<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="muAddr" placeholder="请输入甲方通信地址" style="width:100%">
+        </div>
+      </div>
       <div class="form-item">
         <label class="form-label">合同编号<span class="req">*</span></label>
         <input type="text" class="ant-input" id="muContractNo" placeholder="请输入合同编号" maxlength="50" style="width:100%">
@@ -829,13 +849,50 @@ textarea.form-input { resize: vertical; min-height: 90px; }
           <input type="text" class="ant-input" id="muPaTerm" placeholder="如：1 年 / 24 个月" style="width:100%">
         </div>
       </div>
-      <div class="form-item">
-        <label class="form-label">结算方式<span class="req">*</span></label>
-        <select class="ant-input" id="muSettle" style="width:100%">
-          <option value="">请选择结算方式</option>
-          <option>月</option>
-          <option>季度</option>
-        </select>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">结算方式<span class="req">*</span></label>
+          <select class="ant-input" id="muSettle" style="width:100%">
+            <option value="">请选择结算方式</option>
+            <option>月</option>
+            <option>季度</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">结算币种<span class="req">*</span></label>
+          <select class="ant-input" id="muSettleCurrency" style="width:100%">
+            <option value="">请选择结算币种</option>
+            <option>人民币</option>
+            <option>美元</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">发票类型<span class="req">*</span></label>
+          <select class="ant-input" id="muInvoiceType" style="width:100%" onchange="onInvoiceTypeChange('mu')">
+            <option value="">请选择发票类型</option>
+            <option>Invoice</option>
+            <option>增值税专用发票</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">开票税率<span class="req">*</span></label>
+          <select class="ant-input" id="muTaxRate" style="width:100%" onchange="onTaxRateChange('mu')"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">是否应扣除税金<span class="req">*</span></label>
+          <select class="ant-input" id="muDeductTax" style="width:100%">
+            <option>是</option>
+            <option>否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">开票内容<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="muInvoiceContent" placeholder="请输入开票内容" style="width:100%">
+        </div>
       </div>
       <div id="muDepositWrap"></div>
 
@@ -1085,6 +1142,18 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <div style="font-size:12px;color:var(--text-3);margin:0 0 16px">审核通过前，请补全甲方（平台方）信息，填写完成后提交进入下一环节。</div>
       <div class="form-row">
         <div class="form-item">
+          <label class="form-label">签约主体<span class="req">*</span></label>
+          <select class="ant-input" id="paSigner" style="width:100%" onchange="onSignerChange('pa')">
+            <option value="">请选择签约主体</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">甲方通信地址<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="paAddr" placeholder="请输入甲方通信地址" style="width:100%">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
           <label class="form-label">合同模板<span class="req">*</span></label>
           <select class="ant-input" id="paCoopType" style="width:100%">
             <option value="">请选择合同模板</option>
@@ -1109,13 +1178,50 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <label class="form-label">联系邮箱<span class="req">*</span></label>
         <input type="text" class="ant-input" id="paEmail" placeholder="请输入联系邮箱" style="width:100%">
       </div>
-      <div class="form-item">
-        <label class="form-label">结算方式<span class="req">*</span></label>
-        <select class="ant-input" id="paSettle" style="width:100%">
-          <option value="">请选择结算方式</option>
-          <option>月</option>
-          <option>季度</option>
-        </select>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">结算方式<span class="req">*</span></label>
+          <select class="ant-input" id="paSettle" style="width:100%">
+            <option value="">请选择结算方式</option>
+            <option>月</option>
+            <option>季度</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">结算币种<span class="req">*</span></label>
+          <select class="ant-input" id="paSettleCurrency" style="width:100%">
+            <option value="">请选择结算币种</option>
+            <option>人民币</option>
+            <option>美元</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">发票类型<span class="req">*</span></label>
+          <select class="ant-input" id="paInvoiceType" style="width:100%" onchange="onInvoiceTypeChange('pa')">
+            <option value="">请选择发票类型</option>
+            <option>Invoice</option>
+            <option>增值税专用发票</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">开票税率<span class="req">*</span></label>
+          <select class="ant-input" id="paTaxRate" style="width:100%" onchange="onTaxRateChange('pa')"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label class="form-label">是否应扣除税金<span class="req">*</span></label>
+          <select class="ant-input" id="paDeductTax" style="width:100%">
+            <option>是</option>
+            <option>否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">开票内容<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="paInvoiceContent" placeholder="请输入开票内容" style="width:100%">
+        </div>
       </div>
       <div id="paDepositWrap"></div>
 
@@ -1514,6 +1620,13 @@ function pb(company, addr, contact, phone, email, bankName, bankAccount, bankEn)
 var DEMO_CONTRACTS = [
   {
     no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_分成+60%算力补贴+1500激励', coopKind: '承制剧', status: 'generating', business: '禾呈',
+    certType: 'personal', bankRegion: 'domestic', idNo: '330106199203031234',
+    cert: {
+      certType: 'personal', bankRegion: 'domestic',
+      personName: '李婷', idNo: '330106199203031234',
+      contactAddr: '杭州市余杭区文一西路969号', contactPhone: '15912342211', contactEmail: 'liting@qq.com',
+      bankName: '李婷', bankAccount: '6214000022112211', bankBranch: '中国工商银行杭州分行'
+    },
     accountName: '新锐工作室', accountId: '1002',
     subjectName: '杭州新锐文化传播有限公司', subjectId: 'SUB1002-01', subjectType: 'company', contactName: '李婷', contactPhone: '15912342211',
     generateTime: '2026-09-11 09:00:00', signTime: '',
@@ -1527,7 +1640,7 @@ var DEMO_CONTRACTS = [
     refillReason: ''
   },
   {
-    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '微短剧_0补贴', coopKind: '承制剧', status: 'refill', business: '冰雨',
+    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], coopType: '剧本_分成', coopKind: '剧本', status: 'refill', business: '冰雨',
     accountName: '梦工厂传媒', accountId: '1004',
     subjectName: '杭州梦工厂传媒有限公司', subjectId: 'SUB1004-01', subjectType: 'company', contactName: '王芳', contactPhone: '18612349988',
     generateTime: '2026-09-05 11:30:00', signTime: '',
@@ -1566,6 +1679,29 @@ var DEMO_CONTRACTS = [
       { name: '豪门千金归来', no: 'JB202600127', file: '' }
     ],
     partyB: pb('Hangzhou Zhuiguang Culture Media Co., Ltd.', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'Hangzhou Zhuiguang Culture Media Co., Ltd.', '6217000000000000', 'China Construction Bank, Hangzhou Branch'),
+    refillReason: ''
+  },
+  {
+    no: 'HT202609-006', company: 'Wang Xiaoming', docs: ['framework', 'nda'], coopType: '成品剧_分成', coopKind: '成品剧', status: 'done', business: '芋头',
+    certType: 'personal', bankRegion: 'overseas',
+    cert: {
+      certType: 'personal', bankRegion: 'overseas',
+      personName: '王小明', idNo: '330106199105051234',
+      contactAddr: '杭州市拱墅区莫干山路100号', contactPhone: '13712343355', contactEmail: 'wangxiaoming@163.com',
+      bankName: 'WANG XIAOMING', bankAccount: '6217000011112222', bankBranch: 'China Construction Bank, Hangzhou Branch',
+      payeeAddr: 'No.100, Moganshan Road, Gongshu District, Hangzhou, China',
+      bankAddr: 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China',
+      swift: 'PCBCCNBJ', iban: 'CN33 4455 6677 8899'
+    },
+    accountName: '星辰短剧', accountId: '1005',
+    subjectName: '王小明（个人）', subjectId: 'SUB1005-01', subjectType: 'personal', contactName: '王小明', contactPhone: '13712343355',
+    generateTime: '2026-08-20 09:00:00', signTime: '2026-08-25 14:20:00',
+    reviewer: '芋头', reviewStage: '', reviewTime: '2026-08-20 15:00:00',
+    partyAInfo: { contractNo: 'FW-2026-0910', contact: '陈思远', phone: '0571-88886666', email: 'contract@netshort.com', settle: '月', deposit: { rule: 'none', label: '无保底', deduct: 'yes' }, strategy: '剧本分成标准B', term: '1 年', submitTime: '2026-08-20 14:00:00' },
+    dramas: [
+      { name: '京都不眠夜', no: 'JB202600128', file: '' }
+    ],
+    partyB: pb('Wang Xiaoming', '杭州市拱墅区莫干山路100号', '王小明', '13712343355', 'wangxiaoming@163.com', 'WANG XIAOMING', '6217000011112222', 'China Construction Bank, Hangzhou Branch'),
     refillReason: ''
   }
 ];
@@ -1908,7 +2044,6 @@ function renderSidebar(active) {
   var items = [
     { key: 'accounts', label: '主体认证', href: 'accounts.html' },
     { key: 'contracts', label: '合同列表', href: 'contracts.html' },
-    { key: 'partners', label: '合作商管理', href: 'partners.html' },
     { key: 'strategies', label: '分成策略', href: 'strategies.html' },
     { key: 'earnings', label: '收益明细', href: 'earnings.html' },
     { key: 'config', label: '系统配置', sub: [
@@ -2333,6 +2468,7 @@ var DEMO_ACCOUNTS = [
     resetDeposit('mu');
     var muKind = document.getElementById('muCoopKind');
     if (muKind) muKind.value = '';
+    initInvoiceForm('mu');
     onMuKindChange();          // 清空合同模板可选枚举，制作团队默认展示
     renderMuCrew(null);
     renderMuFiles();
@@ -2422,6 +2558,8 @@ var DEMO_ACCOUNTS = [
     if (!strategy) { showToast('请选择分成策略', 'err'); return; }
     if (SPLIT_POLICIES.indexOf(strategy) === -1) { showToast('请从下拉列表中选择分成策略', 'err'); return; }
     if (!paTerm) { showToast('请输入合作期限', 'err'); return; }
+    var invErr = validateInvoice('mu');
+    if (invErr) { showToast(invErr, 'err'); return; }
 
     var docsInfo = null;
     if (MU_TYPE === 'esign') {
@@ -2451,14 +2589,20 @@ var DEMO_ACCOUNTS = [
       coopType: coopType,
       coopKind: coopKind,
       crew: coopKind === '承制剧' ? collectMuCrew() : emptyCrew(),
-      partyAInfo: {
-        contractNo: paContractNo,
-        contact: paContact, phone: paPhone, email: paEmail,
-        settle: muSettle,
-        deposit: collectDeposit('mu'),
-        strategy: strategy,
-        term: paTerm, submitTime: now
-      },
+      partyAInfo: (function () {
+        var info = {
+          contractNo: paContractNo,
+          contact: paContact, phone: paPhone, email: paEmail,
+          settle: muSettle,
+          deposit: collectDeposit('mu'),
+          strategy: strategy,
+          term: paTerm, submitTime: now
+        };
+        var inv = collectInvoice('mu');
+        for (var k in inv) info[k] = inv[k];
+        return info;
+      })(),
+      // 签约主体 / 发票信息
       partyB: pb(subj.company, subj.contactAddr, subj.contactName, subj.contactPhone, subj.contactEmail, subj.company, subj.bankAccount, subj.bankEn),
       refillReason: '',
       manualDocs: docsInfo
@@ -2476,6 +2620,7 @@ var DEMO_ACCOUNTS = [
     var subjectName = document.getElementById('searchSubjectName').value.trim();
     var phone = document.getElementById('searchPhone').value.trim();
     var business = document.getElementById('searchBusiness').value;
+    var certType = document.getElementById('searchCertType').value;
     var tpl = document.getElementById('searchTpl').value.trim();
     var kind = document.getElementById('searchKind').value;
     var reviewer = document.getElementById('searchReviewerHidden').value;
@@ -2488,6 +2633,7 @@ var DEMO_ACCOUNTS = [
       if (name && fullName.indexOf(name) === -1) return false;
       if (account && (c.accountName + '(' + c.accountId + ')') !== account) return false;
       if (subjectName && c.company.indexOf(subjectName) === -1) return false;
+      if (certType && (c.certType || 'company') !== certType) return false;
       if (phone && c.contactPhone.indexOf(phone) === -1) return false;
       if (business && c.business !== business) return false;
       if (sb.start && (!c.generateTime || c.generateTime < sb.start)) return false;
@@ -2512,6 +2658,7 @@ var DEMO_ACCOUNTS = [
     document.getElementById('searchAccount').value = '';
     document.getElementById('searchAccountHidden').value = '';
     document.getElementById('searchSubjectName').value = '';
+    document.getElementById('searchCertType').value = '';
     document.getElementById('searchPhone').value = '';
     document.getElementById('searchBusiness').value = '';
     document.getElementById('searchReviewer').value = '';
@@ -2677,7 +2824,7 @@ var DEMO_ACCOUNTS = [
       '剧本分成标准B': { contentTypes: ['成品剧', '承制剧'], tpls: ['解说漫_分成', '成品剧_分成'], teams: ['九天团队'], modes: { IAP: { way: '保底+热度值分成', ratio: 8, chans: ['TT小程序'] } } }
     };
     try {
-      var raw = localStorage.getItem('cp_split_strategies_v4');
+      var raw = localStorage.getItem('cp_split_strategies_v5');
       if (raw) {
         var arr = JSON.parse(raw) || [];
         var hit = arr.filter(function (x) { return x.name === name; })[0];
@@ -2869,12 +3016,13 @@ var DEMO_ACCOUNTS = [
     tbody.innerHTML = list.map(function (c) {
       var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + c.accountId + '\')">' +
         '<div class="cell-main" style="white-space:nowrap">' + c.accountName + '（' + c.accountId + '）</div>' +
-        '<div class="cell-sub">' + (c.subjectName || '—') + '</div>' +
       '</div>';
+      var isPersonCert = (c.certType === 'personal');
+      var subjectTypeTag = '<span class="tag tag-blue">' + (isPersonCert ? '个人' : '企业') + '</span>';
       var row = '<tr>' +
         '<td class="sticky-l2"><div class="cell-main">' + contractTitle(c) + '</div><div class="cell-sub">' + c.no + '</div></td>' +
         '<td>' + accountCell + '</td>' +
-        '<td>' + (c.company || '—') + '</td>' +
+        '<td><div style="white-space:normal">' + (c.company || '—') + '</div><div class="cell-sub">' + subjectTypeTag + '</div></td>' +
         '<td>' + (c.contactName || '—') + '</td>' +
         '<td class="mono text-2">' + (c.contactPhone || '—') + '</td>' +
         '<td>' + (c.business || '—') + '</td>' +
@@ -2907,7 +3055,7 @@ var DEMO_ACCOUNTS = [
 
     // 乙方信息
     html += '<div class="group-title">乙方信息</div>';
-    c.partyB.forEach(function (f) { html += fieldRow(f.label, f.value || '—'); });
+    certFieldListOf(c).forEach(function (f) { html += fieldRow(f.label, f.value || '—'); });
     // 制作团队：仅承制剧有
     var crew = c.crew || {};
     if (c.coopKind === '承制剧') {
@@ -2921,11 +3069,18 @@ var DEMO_ACCOUNTS = [
     // 甲方信息（审核通过时填写的四项）
     var pa = c.partyAInfo || {};
     html += '<div class="group-title">甲方信息</div>';
+    html += fieldRow('签约主体', pa.signer || '—');
+    html += fieldRow('甲方通信地址', pa.paAddr || '—');
     html += fieldRow('合同编号', pa.contractNo || '—');
     html += fieldRow('联系人', pa.contact || '—');
     html += fieldRow('联系电话', pa.phone || '—');
     html += fieldRow('联系邮箱', pa.email || '—');
     html += fieldRow('结算方式', pa.settle || '—');
+    html += fieldRow('结算币种', pa.settleCurrency || '—');
+    html += fieldRow('发票类型', pa.invoiceType || '—');
+    html += fieldRow('开票税率', pa.taxRate || '—');
+    html += fieldRow('是否应扣除税金', pa.deductTax || '—');
+    html += fieldRow('开票内容', pa.invoiceContent || '—');
     html += fieldRow('合作期限', pa.term || '—');
     html += fieldRow('分成策略', pa.strategy || '—');
 
@@ -2943,6 +3098,52 @@ var DEMO_ACCOUNTS = [
   function fieldRow(label, value) {
     return '<div class="desc-row"><div class="desc-label">' + label + '</div><div class="desc-value">' + value + '</div></div>';
   }
+
+  // ===== 主体认证信息（按主体类型 / 银行卡地区展示） =====
+  function certOf(c) {
+    if (c.cert) return c.cert;
+    var m = {};
+    (c.partyB || []).forEach(function (f) { m[f.label] = f.value; });
+    return {
+      certType: c.certType || 'company',
+      bankRegion: c.bankRegion || 'overseas',
+      companyName: m['乙方公司全称'] || c.company,
+      creditCode: c.creditCode || '91330100MA2B00001',
+      personName: m['联系人'], idNo: c.idNo || '3301**********0000',
+      contactAddr: m['联系地址'], contact: m['联系人'],
+      contactPhone: m['联系电话'], contactEmail: m['联系邮箱'],
+      bankName: m['开户名称'], bankAccount: m['开户账号'], bankBranch: m['开户行'],
+      payeeAddr: m['开户名称'] ? 'No.100, Wensan Road, Xihu District, Hangzhou, China' : '',
+      bankAddr: m['开户行'] ? 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China' : '',
+      swift: 'BKCHCNBJ', iban: 'CN11 2233 4455 6677'
+    };
+  }
+  function certFieldListOf(c) {
+    var d = certOf(c);
+    var isPerson = d.certType === 'personal';
+    var list = [{ label: '主体认证类型', value: isPerson ? '个人' : '企业' }];
+    if (isPerson) {
+      list.push({ label: '姓名', value: d.personName });
+      list.push({ label: '身份证号', value: d.idNo });
+    } else {
+      list.push({ label: '企业名称', value: d.companyName });
+      list.push({ label: '统一社会信用代码 / 公司注册号码', value: d.creditCode });
+    }
+    list.push({ label: '联系地址', value: d.contactAddr });
+    if (!isPerson) list.push({ label: '联系人', value: d.contact });
+    list.push({ label: '联系电话', value: d.contactPhone });
+    list.push({ label: '联系邮箱', value: d.contactEmail });
+    list.push({ label: '开户名称', value: d.bankName });
+    list.push({ label: '开户账号', value: d.bankAccount });
+    list.push({ label: '开户行', value: d.bankBranch });
+    if (d.bankRegion === 'overseas') {
+      list.push({ label: '收款人地址', value: d.payeeAddr });
+      list.push({ label: '开户行地址', value: d.bankAddr });
+      list.push({ label: 'BIC / SWIFT', value: d.swift });
+      list.push({ label: 'IBAN', value: d.iban });
+    }
+    return list;
+  }
   function viewRejectReason(no) {
     var c = findContract(no);
     document.getElementById('detailBody').innerHTML = '<div class="notice notice-warn" style="margin:0"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3 2.5 16h15L10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v3.5M10 14v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div>' + (c.refillReason || '无') + '</div></div>';
@@ -2956,7 +3157,7 @@ var DEMO_ACCOUNTS = [
   // 分成策略枚举：读取「分成策略」页维护的数据（localStorage 同源共享），无数据时用内置种子
   var SPLIT_POLICIES = (function () {
     try {
-      var raw = localStorage.getItem('cp_split_strategies_v4');
+      var raw = localStorage.getItem('cp_split_strategies_v5');
       if (raw) {
         var arr = JSON.parse(raw);
         if (arr && arr.length) return arr.map(function (x) { return x.name; });
@@ -2966,7 +3167,7 @@ var DEMO_ACCOUNTS = [
   })();
   // 合同模板（枚举 = 「合同模板配置」中的模板名称，每条带所属合作类型，供联动过滤）
   // 合作类型：承制剧 / 成品剧
-  var COOP_KINDS = ['承制剧', '成品剧'];
+  var COOP_KINDS = ['承制剧', '成品剧', '剧本'];
   var COOP_TEMPLATES = [
     { name: '微短剧_5000承制费+分成+60%算力补贴', kind: '承制剧' },
     { name: '微短剧_分成+60%算力补贴+1500激励', kind: '承制剧' },
@@ -2974,7 +3175,8 @@ var DEMO_ACCOUNTS = [
     { name: '解说漫_分成', kind: '成品剧' },
     { name: '解说漫_120元per分钟+分成+20%补贴', kind: '成品剧' },
     { name: '解说漫_120per分钟+分成', kind: '成品剧' },
-    { name: '成品剧_分成', kind: '成品剧' }
+    { name: '成品剧_分成', kind: '成品剧' },
+    { name: '剧本_分成', kind: '剧本' }
   ];
   var COOP_TYPES = COOP_TEMPLATES.map(function (x) { return x.name; });
 
@@ -2996,7 +3198,9 @@ var DEMO_ACCOUNTS = [
     var kind = document.getElementById('muCoopKind').value;
     fillTplOptions('muCoopType', kind);
     var sec = document.getElementById('muCrewSection');
-    if (sec) sec.style.display = kind === '成品剧' ? 'none' : '';
+    if (sec) sec.style.display = (kind === '成品剧' || kind === '剧本') ? 'none' : '';
+    var ic = document.getElementById('muInvoiceContent');
+    if (ic) ic.value = invoiceContentBy('mu');
   }
 
   function resetSplitInput(inputId, hiddenId) {
@@ -3197,6 +3401,108 @@ var DEMO_ACCOUNTS = [
   }
   // 打开「甲方信息」表单（通过前必填）
   // 合作类型不在这里选（取 C 端用户选择），合同模板枚举直接按该类型过滤
+  // ===== 签约主体 / 发票信息（审核通过、手动上传共用，前缀 pa/mu） =====
+  var SIGNER_OPTIONS = [
+    { name: 'NETSTORY PTE.LTD.', addr: '36 ROBINSON ROAD, #21-01, CITYHOUSE, SINGAPORE 068877', invoice: 'Invoice' },
+    { name: '杭州织光映画科技有限公司', addr: '浙江省杭州市钱塘区下沙街道金沙大道97号金沙印象城1108室', invoice: '增值税专用发票' }
+  ];
+
+  function signerOf(name) {
+    return SIGNER_OPTIONS.filter(function (x) { return x.name === name; })[0] || null;
+  }
+
+  function fillSignerOptions(p) {
+    var sel = document.getElementById(p + 'Signer');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">请选择签约主体</option>' +
+      SIGNER_OPTIONS.map(function (x) { return '<option>' + x.name + '</option>'; }).join('');
+  }
+
+  function coopKindOf(p) {
+    if (p === 'mu') {
+      var el = document.getElementById('muCoopKind');
+      return el ? el.value : '';
+    }
+    var c = findContract(currentBizNos[0]);
+    return c ? (c.coopKind || '') : '';
+  }
+
+  function invoiceContentBy(p) {
+    var kind = coopKindOf(p);
+    var signer = document.getElementById(p + 'Signer').value;
+    if (kind === '承制剧') return 'Short plays producing service';
+    if (kind === '剧本') return 'Script editing&reviewing service';
+    if (kind === '成品剧') {
+      return signer === 'NETSTORY PTE.LTD.' ? '暂时未知，待补充' : '版权使用费/特许权使用费';
+    }
+    return '';
+  }
+
+  function onSignerChange(p) {
+    var s = signerOf(document.getElementById(p + 'Signer').value);
+    if (s) {
+      document.getElementById(p + 'Addr').value = s.addr;
+      document.getElementById(p + 'InvoiceType').value = s.invoice;
+      onInvoiceTypeChange(p);
+    }
+    var ic = document.getElementById(p + 'InvoiceContent');
+    if (ic) ic.value = invoiceContentBy(p);
+  }
+
+  function onInvoiceTypeChange(p) {
+    var type = document.getElementById(p + 'InvoiceType').value;
+    var rate = document.getElementById(p + 'TaxRate');
+    if (!rate) return;
+    if (type === 'Invoice') {
+      rate.innerHTML = '<option>0%</option>';
+    } else if (type === '增值税专用发票') {
+      rate.innerHTML = '<option>1%</option><option>3%</option><option selected>6%</option>';
+    } else {
+      rate.innerHTML = '<option value="">-</option>';
+    }
+    onTaxRateChange(p);
+  }
+
+  function onTaxRateChange(p) {
+    var r = document.getElementById(p + 'TaxRate').value;
+    var d = document.getElementById(p + 'DeductTax');
+    if (d) d.value = (r === '1%' || r === '3%') ? '是' : '否';
+  }
+
+  function initInvoiceForm(p, signer) {
+    fillSignerOptions(p);
+    document.getElementById(p + 'Signer').value = signer || SIGNER_OPTIONS[0].name;
+    document.getElementById(p + 'Addr').value = '';
+    document.getElementById(p + 'SettleCurrency').value = '人民币';
+    document.getElementById(p + 'InvoiceType').value = '';
+    document.getElementById(p + 'DeductTax').value = '否';
+    document.getElementById(p + 'InvoiceContent').value = '';
+    onSignerChange(p);
+  }
+
+  function collectInvoice(p) {
+    return {
+      signer: document.getElementById(p + 'Signer').value,
+      paAddr: document.getElementById(p + 'Addr').value.trim(),
+      settleCurrency: document.getElementById(p + 'SettleCurrency').value,
+      invoiceType: document.getElementById(p + 'InvoiceType').value,
+      taxRate: document.getElementById(p + 'TaxRate').value,
+      deductTax: document.getElementById(p + 'DeductTax').value,
+      invoiceContent: document.getElementById(p + 'InvoiceContent').value.trim()
+    };
+  }
+
+  function validateInvoice(p) {
+    var v = collectInvoice(p);
+    if (!v.signer) return '请选择签约主体';
+    if (!v.paAddr) return '请输入甲方通信地址';
+    if (!v.settleCurrency) return '请选择结算币种';
+    if (!v.invoiceType) return '请选择发票类型';
+    if (!v.taxRate) return '请选择开票税率';
+    if (!v.invoiceContent) return '请输入开票内容';
+    return '';
+  }
+
   function openPassForm() {
     ['paContractNo', 'paContact', 'paPhone', 'paEmail', 'paTerm', 'paSettle'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -3209,6 +3515,7 @@ var DEMO_ACCOUNTS = [
       return c ? (c.coopKind || '') : '';
     }).filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
     fillTplOptions('paCoopType', kinds.length === 1 ? kinds[0] : '', '', true);
+    initInvoiceForm('pa');
     openModal('bizModal');
   }
   function confirmBiz() {
@@ -3231,6 +3538,8 @@ var DEMO_ACCOUNTS = [
     if (!strategy) { showToast('请选择分成策略', 'err'); return; }
     if (SPLIT_POLICIES.indexOf(strategy) === -1) { showToast('请从下拉列表中选择分成策略', 'err'); return; }
     if (!term) { showToast('请输入合作期限', 'err'); return; }
+    var invErr = validateInvoice('pa');
+    if (invErr) { showToast(invErr, 'err'); return; }
 
     // 记录甲方信息到对应合同（合作类型保持 C 端用户的选择，不覆盖）
     var info = {
@@ -3241,6 +3550,8 @@ var DEMO_ACCOUNTS = [
       strategy: strategy,
       term: term, submitTime: nowStr()
     };
+    var inv = collectInvoice('pa');
+    for (var k in inv) info[k] = inv[k];
     currentBizNos.forEach(function (no) {
       var c = findContract(no);
       if (c) {

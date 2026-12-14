@@ -456,7 +456,7 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 }
 
   /* ===== 分成策略 ===== */
-  #spTable { width: 100%; min-width: 1118px; }
+  #spTable { width: 100%; min-width: 1180px; }
   /* 12 列偏挤：本页单元格内边距收窄，给内容让出空间 */
   #spTable th, #spTable td { padding-left: 9px; padding-right: 9px; }
 
@@ -632,6 +632,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
               <input type="text" class="ant-input" id="searchName" placeholder="请输入策略名称" style="width:170px">
             </div>
             <div class="search-item">
+              <label>适用主体类型</label>
+              <select class="ant-input" id="searchSubject" style="width:110px">
+                <option value="">全部</option>
+                <option>企业</option>
+                <option>个人</option>
+              </select>
+            </div>
+            <div class="search-item">
               <label>适用合作类型</label>
               <select class="ant-input" id="searchContent" style="width:130px">
                 <option value="">全部</option>
@@ -674,17 +682,18 @@ textarea.form-input { resize: vertical; min-height: 90px; }
           <thead>
             <tr>
               <th style="width:66px">策略ID</th>
-              <th style="width:88px;white-space:normal">策略名称</th>
-              <th style="width:78px;white-space:normal">适用合作类型</th>
-              <th style="width:120px;white-space:normal">适用合同模板</th>
-              <th style="width:88px;white-space:normal">适用商务团队</th>
-              <th style="width:210px">分成模式</th>
-              <th style="width:48px">创建人</th>
-              <th style="width:96px;white-space:normal">创建时间</th>
-              <th style="width:48px">修改人</th>
-              <th style="width:96px;white-space:normal">修改时间</th>
-              <th style="width:60px">状态</th>
-              <th style="width:120px">操作</th>
+              <th style="width:80px;white-space:normal">策略名称</th>
+              <th style="width:90px;white-space:normal">适用主体类型</th>
+              <th style="width:92px;white-space:normal">适用合作类型</th>
+              <th style="width:110px;white-space:normal">适用合同模板</th>
+              <th style="width:80px;white-space:normal">适用商务团队</th>
+              <th style="width:180px">分成模式</th>
+              <th style="width:44px">创建人</th>
+              <th style="width:90px;white-space:normal">创建时间</th>
+              <th style="width:44px">修改人</th>
+              <th style="width:90px;white-space:normal">修改时间</th>
+              <th style="width:56px">状态</th>
+              <th style="width:110px">操作</th>
             </tr>
           </thead>
           <tbody id="spList"></tbody>
@@ -708,6 +717,16 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <label class="sp-label">策略名称<span class="req">*</span></label>
         <input type="text" class="sp-input" id="spName" maxlength="100" placeholder="请输入策略名称，最多 100 个字符">
         <div class="sp-count"><span id="spNameCount">0</span>/100</div>
+      </div>
+
+      <div class="sp-field">
+        <label class="sp-label">适用主体类型<span class="req">*</span></label>
+        <div class="ms-wrap" id="spSubjectWrap">
+          <div class="ms-box" id="spSubjectBox" onclick="toggleMs('subject', event)">
+            <span class="ms-ph" id="spSubjectText">请选择主体类型</span>
+          </div>
+          <div class="ms-panel" id="spSubjectPanel"></div>
+        </div>
       </div>
 
       <div class="sp-field">
@@ -868,7 +887,6 @@ function renderSidebar(active) {
   var items = [
     { key: 'accounts', label: '主体认证', href: 'accounts.html' },
     { key: 'contracts', label: '合同列表', href: 'contracts.html' },
-    { key: 'partners', label: '合作商管理', href: 'partners.html' },
     { key: 'strategies', label: '分成策略', href: 'strategies.html' },
     { key: 'earnings', label: '收益明细', href: 'earnings.html' },
     { key: 'config', label: '系统配置', sub: [
@@ -962,8 +980,9 @@ document.addEventListener('click', function (e) {
   // ===================== 常量与数据层 =====================
   var PAGE_SIZE = 10;
   var currentPage = 1;
-  var LS_KEY = 'cp_split_strategies_v4';
-  var CONTENT_TYPES = ['成品剧', '承制剧'];
+  var LS_KEY = 'cp_split_strategies_v5';
+  var CONTENT_TYPES = ['承制剧', '成品剧', '剧本'];
+  var SUBJECT_TYPES = ['企业', '个人'];
   var TEAMS = ['冠军团队', '九天团队'];
 
   // 适用合同模板：枚举读「合同模板配置」页的数据（localStorage 共享），读不到用内置兜底
@@ -999,6 +1018,7 @@ document.addEventListener('click', function (e) {
   var SEED = [
     {
       id: 'SP1001', name: '制作分成标准A',
+      subjectTypes: ['企业'],
       contentTypes: ['成品剧'],
       coopTypes: ['微短剧_5000承制费+分成+60%算力补贴', '微短剧_分成+60%算力补贴+1500激励'], teams: ['冠军团队'],
       modes: {
@@ -1010,7 +1030,8 @@ document.addEventListener('click', function (e) {
     },
     {
       id: 'SP1002', name: '剧本分成标准B',
-      contentTypes: ['成品剧', '承制剧'],
+      subjectTypes: ['企业', '个人'],
+      contentTypes: ['承制剧', '成品剧', '剧本'],
       coopTypes: ['解说漫_分成', '成品剧_分成'], teams: ['九天团队'],
       modes: {
         IAP: { way: '保底+热度值分成', ratio: 8, chans: ['TT小程序'], subs: [] }
@@ -1025,6 +1046,8 @@ document.addEventListener('click', function (e) {
   function normalize(list) {
     // 分成方式只剩「保底+热度值分成」，把历史数据里的旧方式一并纠正
     list.forEach(function (x) {
+      // 适用主体类型为必填：老数据缺失时补默认值
+      if (!x.subjectTypes || !x.subjectTypes.length) x.subjectTypes = ['企业'];
       Object.keys(x.modes || {}).forEach(function (m) {
         if (x.modes[m] && WAYS.indexOf(x.modes[m].way) === -1) x.modes[m].way = WAYS[0];
       });
@@ -1074,6 +1097,7 @@ document.addEventListener('click', function (e) {
   function filteredList() {
     var id = document.getElementById('searchId').value.trim();
     var name = document.getElementById('searchName').value.trim();
+    var subject = document.getElementById('searchSubject').value;
     var content = document.getElementById('searchContent').value;
     var coop = document.getElementById('searchCoop').value;
     var team = document.getElementById('searchTeam').value;
@@ -1081,6 +1105,7 @@ document.addEventListener('click', function (e) {
     return DEMO_SP.filter(function (p) {
       if (id && p.id !== id) return false;
       if (name && p.name.indexOf(name) === -1) return false;
+      if (subject && (p.subjectTypes || []).indexOf(subject) === -1) return false;
       if (content && (p.contentTypes || []).indexOf(content) === -1) return false;
       if (coop && (p.coopTypes || []).indexOf(coop) === -1) return false;
       if (team && (p.teams || []).indexOf(team) === -1) return false;
@@ -1104,6 +1129,7 @@ document.addEventListener('click', function (e) {
         return '<tr>' +
           '<td class="mono">' + p.id + '</td>' +
           '<td>' + p.name + '</td>' +
+          '<td>' + ((p.subjectTypes || []).join('、') || '—') + '</td>' +
           '<td>' + ((p.contentTypes || []).join('、') || '—') + '</td>' +
           '<td>' + (p.coopTypes || []).join('、') + '</td>' +
           '<td>' + (p.teams || []).join('、') + '</td>' +
@@ -1168,8 +1194,9 @@ document.addEventListener('click', function (e) {
   }
 
   // ===================== 多选下拉 =====================
-  var msState = { content: [], coop: [], team: [] };
+  var msState = { subject: [], content: [], coop: [], team: [] };
   var MS_CFG = {
+    subject: { box: 'spSubjectBox', panel: 'spSubjectPanel', opts: SUBJECT_TYPES, ph: '请选择主体类型' },
     content: { box: 'spContentBox', panel: 'spContentPanel', opts: CONTENT_TYPES, ph: '请选择合作类型' },
     coop: { box: 'spCoopBox', panel: 'spCoopPanel', opts: COOP_TPL_NAMES, ph: '请选择合同模板' },
     team: { box: 'spTeamBox', panel: 'spTeamPanel', opts: TEAMS, ph: '请选择商务团队' }
@@ -1263,8 +1290,8 @@ document.addEventListener('click', function (e) {
   function resetForm() {
     document.getElementById('spName').value = '';
     document.getElementById('spNameCount').textContent = '0';
-    msState = { content: [], coop: [], team: [] };
-    renderMs('content'); renderMs('coop'); renderMs('team');
+    msState = { subject: [], content: [], coop: [], team: [] };
+    renderMs('subject'); renderMs('content'); renderMs('coop'); renderMs('team');
     ['spIapCheck', 'spIaaCheck'].forEach(function (id) { document.getElementById(id).checked = false; });
     document.getElementById('spIapWay').value = '';
     document.getElementById('spIaaWay').value = '';
@@ -1279,8 +1306,8 @@ document.addEventListener('click', function (e) {
   function fillForm(p) {
     document.getElementById('spName').value = p.name;
     document.getElementById('spNameCount').textContent = p.name.length;
-    msState = { content: (p.contentTypes || []).slice(), coop: (p.coopTypes || []).slice(), team: (p.teams || []).slice() };
-    renderMs('content'); renderMs('coop'); renderMs('team');
+    msState = { subject: (p.subjectTypes || []).slice(), content: (p.contentTypes || []).slice(), coop: (p.coopTypes || []).slice(), team: (p.teams || []).slice() };
+    renderMs('subject'); renderMs('content'); renderMs('coop'); renderMs('team');
     var iap = (p.modes || {}).IAP, iaa = (p.modes || {}).IAA;
     document.getElementById('spIapCheck').checked = !!iap;
     document.getElementById('spIaaCheck').checked = !!iaa;
@@ -1371,6 +1398,7 @@ document.addEventListener('click', function (e) {
     var name = document.getElementById('spName').value.trim();
     if (!name) { showToast('请输入策略名称', 'err'); return; }
     if (name.length > 100) { showToast('策略名称最多 100 个字符', 'err'); return; }
+    if (!msState.subject.length) { showToast('请选择适用主体类型', 'err'); return; }
     if (!msState.content.length) { showToast('请选择适用合作类型', 'err'); return; }
     if (!msState.coop.length) { showToast('请选择适用合同模板', 'err'); return; }
     if (!msState.team.length) { showToast('请选择适用商务团队', 'err'); return; }
@@ -1399,6 +1427,7 @@ document.addEventListener('click', function (e) {
     if (spState.id) {
       var p = DEMO_SP.filter(function (x) { return x.id === spState.id; })[0];
       p.name = name;
+      p.subjectTypes = msState.subject.slice();
       p.contentTypes = msState.content.slice();
       p.coopTypes = msState.coop.slice();
       p.teams = msState.team.slice();
@@ -1412,6 +1441,7 @@ document.addEventListener('click', function (e) {
       DEMO_SP.unshift({
         id: 'SP' + (maxId + 1),
         name: name,
+        subjectTypes: msState.subject.slice(),
         contentTypes: msState.content.slice(),
         coopTypes: msState.coop.slice(),
         teams: msState.team.slice(),
@@ -1456,7 +1486,7 @@ document.addEventListener('click', function (e) {
   });
 
   persist(DEMO_SP);
-  renderMs('content'); renderMs('coop'); renderMs('team');
+  renderMs('subject'); renderMs('content'); renderMs('coop'); renderMs('team');
   renderList();
 </script>
 </body>

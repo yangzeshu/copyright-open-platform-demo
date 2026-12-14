@@ -595,6 +595,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
               <input type="text" class="ant-input" id="searchName" placeholder="请输入模板名称" style="width:230px">
             </div>
             <div class="search-item">
+              <label>适用主体类型</label>
+              <select class="ant-input" id="searchSubject" style="width:110px">
+                <option value="">全部</option>
+                <option>企业</option>
+                <option>个人</option>
+              </select>
+            </div>
+            <div class="search-item">
               <label>合作类型</label>
               <select class="ant-input" id="searchContent" style="width:130px">
                 <option value="">全部</option>
@@ -630,11 +638,12 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         <table class="table" id="ctTable">
           <thead>
             <tr>
-              <th style="width:74px">配置ID</th>
-              <th style="width:370px;white-space:normal">模板名称</th>
-              <th style="width:220px;white-space:normal">合作类型</th>
-              <th style="width:260px;white-space:normal">可用团队</th>
-              <th style="width:120px">状态</th>
+              <th style="width:74px">模板ID</th>
+              <th style="width:300px;white-space:normal">模板名称</th>
+              <th style="width:120px;white-space:normal">适用主体类型</th>
+              <th style="width:200px;white-space:normal">合作类型</th>
+              <th style="width:240px;white-space:normal">可用团队</th>
+              <th style="width:110px">状态</th>
               <th style="width:64px">操作</th>
             </tr>
           </thead>
@@ -658,6 +667,16 @@ textarea.form-input { resize: vertical; min-height: 90px; }
       <div class="form-item">
         <label class="form-label">模板名称<span class="req">*</span></label>
         <input type="text" class="ant-input" id="ctName" placeholder="请输入模板名称" maxlength="100" style="width:100%">
+      </div>
+      <div class="form-item">
+        <label class="form-label">适用主体类型</label>
+        <div class="ms-wrap" id="ctSubjectWrap">
+          <div class="ms-box" id="ctSubjectBox" onclick="toggleSubjectPanel(event)">
+            <span class="ms-ph" id="ctSubjectText">请选择主体类型</span>
+            <span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="ms-panel" id="ctSubjectPanel"></div>
+        </div>
       </div>
       <div class="form-item">
         <label class="form-label">合作类型</label>
@@ -736,7 +755,6 @@ function renderSidebar(active) {
   var items = [
     { key: 'accounts', label: '主体认证', href: 'accounts.html' },
     { key: 'contracts', label: '合同列表', href: 'contracts.html' },
-    { key: 'partners', label: '合作商管理', href: 'partners.html' },
     { key: 'strategies', label: '分成策略', href: 'strategies.html' },
     { key: 'earnings', label: '收益明细', href: 'earnings.html' },
     { key: 'config', label: '系统配置', sub: [
@@ -829,23 +847,26 @@ document.addEventListener('click', function (e) {
 <script>
   // ===================== 演示数据 =====================
   var TEAM_OPTIONS = ['九天团队', '冠军团队'];
-  var COOP_KINDS = ['承制剧', '成品剧'];
+  var COOP_KINDS = ['承制剧', '成品剧', '剧本'];
   var PAGE_SIZE = 10;
   var currentPage = 1;
 
   var DEMO_COOP = [
-    { id: 'CT1001', name: '微短剧_5000承制费+分成+60%算力补贴', display: '微短剧_5000承制费+分成+60%算力补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '5c1480b2f70c492a8e423316669be21d', file: '合同原件1（双方盖章）.pdf', type: '授权合同' }, { tplId: '8f3a91c04d7e4b2586a0d5e2c71b4f36', file: '合同原件2（双方盖章）.pdf', type: '保密协议' }], kinds: ['承制剧'], status: '启用' },
-    { id: 'CT1002', name: '微短剧_分成+60%算力补贴+1500激励', display: '微短剧_分成+60%算力补贴+1500激励', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '07be6a7eac4b473181d60a09e1a58949', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['承制剧'], status: '启用' },
-    { id: 'CT1003', name: '微短剧_0补贴', display: '微短剧_0补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '302e7dd413ed47b18786958afb700161', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['承制剧'], status: '启用' },
-    { id: 'CT1004', name: '解说漫_分成', display: '解说漫_分成', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: 'bffc2d00e0824272bf2c0d897f81da3d', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['成品剧'], status: '启用' },
-    { id: 'CT1005', name: '解说漫_120元per分钟+分成+20%补贴', display: '解说漫_120元per分钟+分成+20%补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '2fd0e6c3c39d4a22a3e32ff1ae93f750', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['成品剧'], status: '停用' },
-    { id: 'CT1006', name: '解说漫_120per分钟+分成', display: '解说漫_120per分钟+分成', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: 'a1aec678342c4d77bf3573d91b53033e', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['成品剧'], status: '启用' },
-    { id: 'CT1007', name: '成品剧_分成', display: '成品剧_分成', teams: ['九天团队'], tplDetails: [{ tplId: '0e764a6248d449f6828d4c3c006a121d', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], kinds: ['成品剧'], status: '启用' }
+    { id: 'CT1001', name: '微短剧_5000承制费+分成+60%算力补贴', display: '微短剧_5000承制费+分成+60%算力补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '5c1480b2f70c492a8e423316669be21d', file: '合同原件1（双方盖章）.pdf', type: '授权合同' }, { tplId: '8f3a91c04d7e4b2586a0d5e2c71b4f36', file: '合同原件2（双方盖章）.pdf', type: '保密协议' }], subjectTypes: ['企业'], kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1002', name: '微短剧_分成+60%算力补贴+1500激励', display: '微短剧_分成+60%算力补贴+1500激励', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '07be6a7eac4b473181d60a09e1a58949', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业'], kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1003', name: '微短剧_0补贴', display: '微短剧_0补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '302e7dd413ed47b18786958afb700161', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业'], kinds: ['承制剧'], status: '启用' },
+    { id: 'CT1004', name: '解说漫_分成', display: '解说漫_分成', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: 'bffc2d00e0824272bf2c0d897f81da3d', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业', '个人'], kinds: ['成品剧'], status: '启用' },
+    { id: 'CT1005', name: '解说漫_120元per分钟+分成+20%补贴', display: '解说漫_120元per分钟+分成+20%补贴', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: '2fd0e6c3c39d4a22a3e32ff1ae93f750', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业', '个人'], kinds: ['成品剧'], status: '停用' },
+    { id: 'CT1006', name: '解说漫_120per分钟+分成', display: '解说漫_120per分钟+分成', teams: ['冠军团队', '九天团队'], tplDetails: [{ tplId: 'a1aec678342c4d77bf3573d91b53033e', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业', '个人'], kinds: ['成品剧'], status: '启用' },
+    { id: 'CT1007', name: '成品剧_分成', display: '成品剧_分成', teams: ['九天团队'], tplDetails: [{ tplId: '0e764a6248d449f6828d4c3c006a121d', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业', '个人'], kinds: ['成品剧'], status: '启用' },
+    { id: 'CT1008', name: '剧本_分成', display: '剧本_分成', teams: ['冠军团队'], tplDetails: [{ tplId: '7b1f2a3c4d5e4f60718293a4b5c6d7e8', file: '合同原件（双方盖章）.pdf', type: '授权合同' }], subjectTypes: ['企业', '个人'], kinds: ['剧本'], status: '启用' }
   ];
 
   var editId = null;
   var msTeams = [];
   var msKinds = [];
+  var msSubjects = [];
+  var SUBJECT_TYPES = ['企业', '个人'];
   var CT_LS_KEY = 'cp_coop_templates_v1';
 
   // 配置数据落盘，供【分成策略】页读取「适用合同模板」枚举
@@ -880,11 +901,13 @@ document.addEventListener('click', function (e) {
   function filteredList() {
     var name = document.getElementById('searchName').value.trim();
     var team = document.getElementById('searchTeam').value;
+    var subject = document.getElementById('searchSubject').value;
     var kind = document.getElementById('searchContent').value;
     var status = document.getElementById('searchStatus').value;
     return DEMO_COOP.filter(function (c) {
       if (name && c.name.indexOf(name) === -1) return false;
       if (team && (c.teams || []).indexOf(team) === -1) return false;
+      if (subject && (c.subjectTypes || []).indexOf(subject) === -1) return false;
       if (kind && (c.kinds || []).indexOf(kind) === -1) return false;
       if (status && c.status !== status) return false;
       return true;
@@ -905,6 +928,7 @@ document.addEventListener('click', function (e) {
         return '<tr>' +
           '<td class="mono">' + c.id + '</td>' +
           '<td style="text-align:left;white-space:normal">' + c.name + '</td>' +
+          '<td>' + ((c.subjectTypes || []).join('、') || '—') + '</td>' +
           '<td>' + ((c.kinds || []).join('、') || '—') + '</td>' +
           '<td>' + ((c.teams || []).join('、') || '—') + '</td>' +
           '<td><label class="switch"><input type="checkbox"' + (c.status === '启用' ? ' checked' : '') +
@@ -940,6 +964,7 @@ document.addEventListener('click', function (e) {
   function resetSearch() {
     document.getElementById('searchName').value = '';
     document.getElementById('searchTeam').value = '';
+    document.getElementById('searchSubject').value = '';
     document.getElementById('searchContent').value = '';
     document.getElementById('searchStatus').value = '';
     currentPage = 1;
@@ -971,6 +996,32 @@ document.addEventListener('click', function (e) {
       var on = msTeams.indexOf(o) !== -1;
       return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickTeam(\'' + o + '\', event)"><span class="ms-check">✓</span>' + o + '</div>';
     }).join('');
+  }
+
+  // ===================== 适用主体类型多选 =====================
+  function renderSubjects() {
+    var box = document.getElementById('ctSubjectBox');
+    var panel = document.getElementById('ctSubjectPanel');
+    if (!box || !panel) return;
+    if (msSubjects.length === 0) {
+      box.innerHTML = '<span class="ms-ph">请选择主体类型</span>' + MS_ARROW;
+    } else {
+      box.innerHTML = msSubjects.map(function (v) { return '<span class="ms-tag">' + v + '</span>'; }).join('') + MS_ARROW;
+    }
+    panel.innerHTML = SUBJECT_TYPES.map(function (o) {
+      var on = msSubjects.indexOf(o) !== -1;
+      return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickSubject(\'' + o + '\', event)"><span class="ms-check">✓</span>' + o + '</div>';
+    }).join('');
+  }
+  function toggleSubjectPanel(e) {
+    e.stopPropagation();
+    document.getElementById('ctSubjectPanel').classList.toggle('show');
+  }
+  function pickSubject(v, e) {
+    e.stopPropagation();
+    var i = msSubjects.indexOf(v);
+    if (i === -1) msSubjects.push(v); else msSubjects.splice(i, 1);
+    renderSubjects();
   }
 
   function toggleTeamPanel(e) {
@@ -1018,6 +1069,7 @@ document.addEventListener('click', function (e) {
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#ctTeamWrap')) document.getElementById('ctTeamPanel').classList.remove('show');
     if (!e.target.closest('#ctKindWrap')) document.getElementById('ctKindPanel').classList.remove('show');
+    if (!e.target.closest('#ctSubjectWrap')) document.getElementById('ctSubjectPanel').classList.remove('show');
   });
 
   // ===================== 合同详情：可多组（默认一组，只剩一组时不给删除） =====================
@@ -1133,8 +1185,10 @@ document.addEventListener('click', function (e) {
     editId = null;
     msTeams = [];
     msKinds = [];
+    msSubjects = [];
     document.getElementById('coopTitle').textContent = '新建合同模板';
     document.getElementById('ctName').value = '';
+    renderSubjects();
     renderTplDetails([]);
     renderKinds();
     renderTeams();
@@ -1147,8 +1201,10 @@ document.addEventListener('click', function (e) {
     editId = id;
     msTeams = (c.teams || []).slice();
     msKinds = (c.kinds || []).slice();
+    msSubjects = (c.subjectTypes || []).slice();
     document.getElementById('coopTitle').textContent = '编辑合同模板';
     document.getElementById('ctName').value = c.name;
+    renderSubjects();
     renderTplDetails(c.tplDetails || []);
     renderKinds();
     renderTeams();
@@ -1163,17 +1219,18 @@ document.addEventListener('click', function (e) {
     var rec = {
       name: name,
       teams: msTeams.slice(),
+      subjectTypes: msSubjects.slice(),
       tplDetails: details,
       kinds: msKinds.slice()
     };
     if (editId) {
       var c = DEMO_COOP.filter(function (x) { return x.id === editId; })[0];
-      c.name = rec.name; c.teams = rec.teams; c.tplDetails = rec.tplDetails; c.kinds = rec.kinds;
+      c.name = rec.name; c.teams = rec.teams; c.tplDetails = rec.tplDetails; c.kinds = rec.kinds; c.subjectTypes = rec.subjectTypes;
       showToast('已保存修改', 'ok');
     } else {
       var maxId = 1000;
       DEMO_COOP.forEach(function (x) { maxId = Math.max(maxId, parseInt(String(x.id).replace(/\D/g, ''), 10) || 0); });
-      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, teams: rec.teams, tplDetails: rec.tplDetails, kinds: rec.kinds, status: '启用' });
+      DEMO_COOP.unshift({ id: 'CT' + (maxId + 1), name: rec.name, teams: rec.teams, subjectTypes: rec.subjectTypes, tplDetails: rec.tplDetails, kinds: rec.kinds, status: '启用' });
       currentPage = 1;
       showToast('已新建合同模板', 'ok');
     }
@@ -1191,6 +1248,7 @@ document.addEventListener('click', function (e) {
   document.getElementById('searchContent').innerHTML = '<option value="">全部</option>' +
     COOP_KINDS.map(function (t) { return '<option>' + t + '</option>'; }).join('');
 
+  renderSubjects();
   renderTplDetails([]);
   renderKinds();
   renderTeams();

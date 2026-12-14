@@ -614,7 +614,7 @@ select.form-input { height: 40px; cursor: pointer; }
               <input type="text" class="ant-input" id="searchCompany" placeholder="请输入签约主体" style="width:200px">
             </div>
             <div class="search-item">
-              <label>合同类型</label>
+              <label>合作类型</label>
               <div class="ms-wrap">
                 <div class="ms-box" id="typeBox" onclick="toggleTypePanel(event)">
                   <div id="typeContent" style="display:flex;align-items:center;flex-wrap:wrap;gap:3px"></div>
@@ -661,13 +661,14 @@ select.form-input { height: 40px; cursor: pointer; }
       <table class="table">
         <thead>
           <tr>
-            <th style="width:260px">合同</th>
-            <th style="width:220px">签约主体</th>
-            <th style="width:130px">合同类型</th>
-            <th style="width:140px">状态</th>
-            <th style="width:170px">合同生成时间</th>
-            <th style="width:170px">签约时间</th>
-            <th style="width:252px">操作</th>
+            <th style="width:215px">合同</th>
+            <th style="width:215px">签约主体</th>
+            <th style="width:100px">合作类型</th>
+            <th style="width:70px">商务</th>
+            <th style="width:105px">状态</th>
+            <th style="width:140px">合同生成时间</th>
+            <th style="width:140px">签约时间</th>
+            <th style="width:230px">操作</th>
           </tr>
         </thead>
         <tbody id="contractList"></tbody>
@@ -686,28 +687,8 @@ select.form-input { height: 40px; cursor: pointer; }
     <div class="modal-body">
       <div class="notice notice-warn" id="applyNotice" style="display:none;margin:0 0 14px"></div>
       <div class="group-title" style="margin-top:0">乙方信息</div>
-      <div class="apply-grid">
-        <div class="form-item">
-          <label class="form-label">乙方名称</label>
-          <input type="text" class="ant-input" id="appCompany" disabled style="width:100%">
-        </div>
-        <div class="form-item">
-          <label class="form-label">乙方地址</label>
-          <input type="text" class="ant-input" id="appAddr" disabled style="width:100%">
-        </div>
-        <div class="form-item">
-          <label class="form-label">联系人</label>
-          <input type="text" class="ant-input" id="appContact" disabled style="width:100%">
-        </div>
-        <div class="form-item">
-          <label class="form-label">联系人电话</label>
-          <input type="text" class="ant-input" id="appPhone" disabled style="width:100%">
-        </div>
-        <div class="form-item apply-full">
-          <label class="form-label">营业执照</label>
-          <div class="img-thumb" id="appLicense"></div>
-        </div>
-      </div>
+      <div style="font-size:12px;color:var(--text-3);margin:0 0 10px">以下信息同步自主体认证信息，不可修改</div>
+      <div class="apply-grid" id="appCertGrid"></div>
 
       <div class="group-title">证件与授权</div>
       <div class="form-item">
@@ -1298,6 +1279,56 @@ function pb(company, addr, contact, phone, email, bankName, bankAccount, bankEn)
   ];
 }
 
+// ===== 主体认证信息（同步自认证流程）：个人 / 企业 × 国内 / 海外卡 =====
+var DEMO_CERT_CONTRACT = {
+  certType: 'company', bankRegion: 'overseas',
+  companyName: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.',
+  creditCode: '91330100MA2BBBBBB',
+  contactAddr: '杭州市西湖区文三路100号',
+  contact: '张伟', contactPhone: '13812346688', contactEmail: 'zhangwei@163.com',
+  bankName: 'Hangzhou Guangying Yinghua Culture Media Co., Ltd.',
+  bankAccount: '6222000088888888',
+  bankBranch: 'Industrial and Commercial Bank of China, Hangzhou Branch',
+  payeeAddr: 'No.100, Wensan Road, Xihu District, Hangzhou, China',
+  bankAddr: 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China',
+  swift: 'ICBKCNBJHZP', iban: 'CN11 2233 4455 6677'
+};
+function loadCertData() {
+  try {
+    var d = JSON.parse(localStorage.getItem('cp_cert_data') || 'null');
+    if (d && d.certType) return d;
+  } catch (e) {}
+  return DEMO_CERT_CONTRACT;
+}
+function certFieldList(c) {
+  var isPerson = c.certType === 'personal';
+  var list = [{ label: '主体认证类型', value: isPerson ? '个人' : '企业' }];
+  if (isPerson) {
+    list.push({ label: '姓名', value: c.personName });
+    list.push({ label: '身份证号', value: c.idNo });
+  } else {
+    list.push({ label: '企业名称', value: c.companyName });
+    list.push({ label: '统一社会信用代码 / 公司注册号码', value: c.creditCode });
+  }
+  list.push({ label: '联系地址', value: c.contactAddr });
+  if (!isPerson) list.push({ label: '联系人', value: c.contact });
+  list.push({ label: '联系电话', value: c.contactPhone });
+  list.push({ label: '联系邮箱', value: c.contactEmail });
+  list.push({ label: '开户名称', value: c.bankName });
+  list.push({ label: '开户账号', value: c.bankAccount });
+  list.push({ label: '开户行', value: c.bankBranch });
+  if (c.bankRegion === 'overseas') {
+    list.push({ label: '收款人地址', value: c.payeeAddr });
+    list.push({ label: '开户行地址', value: c.bankAddr });
+    list.push({ label: 'BIC / SWIFT', value: c.swift });
+    list.push({ label: 'IBAN', value: c.iban });
+  }
+  return list;
+}
+function certName(c) {
+  return c.certType === 'personal' ? (c.personName || '') : (c.companyName || '');
+}
+
 var DEMO_CONTRACTS = [
   {
     no: 'HT202609-002', company: 'Hangzhou Xinrui Culture Communication Co., Ltd.', docs: ['framework', 'nda'], status: 'generating', coopType: '微短剧_分成+60%算力补贴+1500激励', coopDisplay: '微短剧_分成+60%算力补贴+1500激励', coopKind: '承制剧', business: '禾呈',
@@ -1308,7 +1339,7 @@ var DEMO_CONTRACTS = [
     exclusiveRate: '25', nonExclusiveRate: '15', refillReason: ''
   },
   {
-    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], status: 'refill', coopType: '微短剧_0补贴', coopDisplay: '微短剧_0补贴', coopKind: '承制剧', business: '冰雨',
+    no: 'HT202609-003', company: 'Hangzhou Dreamworks Media Co., Ltd.', docs: ['framework', 'nda'], status: 'refill', coopType: '剧本_分成', coopDisplay: '剧本_分成', coopKind: '剧本', business: '冰雨',
     accountName: '梦工厂传媒', accountId: '1004',
     generateTime: '2026-09-05 11:30:00', signTime: '',
     reviewer: '冰雨', reviewStage: '', reviewTime: '2026-09-06 10:00:00',
@@ -1332,6 +1363,19 @@ var DEMO_CONTRACTS = [
     exclusiveRate: '30', nonExclusiveRate: '20', refillReason: ''
   }
 ];
+
+// 老数据补齐：签约主体名称 + 主体信息首项展示「主体认证类型」
+DEMO_CONTRACTS.forEach(function (c) {
+  if (!c.partyBName) c.partyBName = (c.partyB[0] && c.partyB[0].value) || '';
+  var hasType = c.partyB.some(function (f) { return f.label === '主体认证类型'; });
+  if (!hasType) {
+    var oldList = c.partyB.map(function (f) {
+      if (f.label === '乙方公司全称') f.label = '企业名称';
+      return f;
+    });
+    c.partyB = [{ label: '主体认证类型', value: '企业' }].concat(oldList);
+  }
+});
 
 // 合同类型映射（授权入驻合同 / 短剧合作确认单；framework、nda 为合同内两份协议）
 var CONTRACT_TYPE = {
@@ -1649,8 +1693,9 @@ document.addEventListener('click', function (e) {
   // CONTRACT_TYPE / CONTRACT_STATUS / typeLabel / contractStatusTag / DEMO_CONTRACTS 已在公共 common.js 定义
 
   var TYPE_OPTIONS = [
-    { key: 'auth', label: '授权入驻合同' },
-    { key: 'confirm', label: '短剧合作确认单' }
+    { key: '承制剧', label: '承制剧' },
+    { key: '成品剧', label: '成品剧' },
+    { key: '剧本', label: '剧本' }
   ];
   var STATUS_OPTIONS = [
     { key: 'generating', label: '合同审核中' },
@@ -1672,7 +1717,7 @@ document.addEventListener('click', function (e) {
   }
 
   // 合作类型（承制剧 / 成品剧）
-  var COOP_KINDS = ['承制剧', '成品剧'];
+  var COOP_KINDS = ['承制剧', '成品剧', '剧本'];
 
   // 商务（C 端填写时选择）
   var BUSINESS_LIST = ['枥文', '冰雨', '禾呈', '芋头', '泰瑞', '大料'];
@@ -1690,7 +1735,8 @@ document.addEventListener('click', function (e) {
       coopType: '', coopDisplay: '', coopKind: '', business: '',
       generateTime: '', signTime: '',
       reviewer: '', reviewStage: '', reviewTime: '',
-      partyB: pb(DEMO_USER.company, DEMO_USER.companyAddr || '', DEMO_USER.contact, DEMO_USER.contactPhone, DEMO_USER.email, '', '', ''),
+      partyB: certFieldList(loadCertData()),
+      partyBName: certName(loadCertData()),
       crew: emptyCrew(),
       exclusiveRate: '', nonExclusiveRate: '', refillReason: ''
     });
@@ -1776,16 +1822,24 @@ document.addEventListener('click', function (e) {
     }).join('');
   }
 
+  function escA(v) { return String(v == null ? '' : v).replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+  // 乙方信息：同步自主体认证（主体认证类型置首）
+  function renderAppCert() {
+    var c = loadCertData();
+    var list = certFieldList(c);
+    document.getElementById('appCertGrid').innerHTML = list.map(function (f) {
+      return '<div class="form-item"><label class="form-label">' + f.label + '</label>' +
+        '<input type="text" class="ant-input" value="' + escA(f.value) + '" disabled style="width:100%"></div>';
+    }).join('');
+  }
+
   function openApply() {
     APPLY = { idFront: '', idBack: '', dramas: [], editNo: null };
     document.getElementById('applyTitle').textContent = '短剧合作合同申请';
     document.getElementById('applySubmitBtn').textContent = '提交';
     document.getElementById('applyNotice').style.display = 'none';
-    document.getElementById('appCompany').value = DEMO_USER.company;
-    document.getElementById('appAddr').value = DEMO_USER.companyAddr || '';
-    document.getElementById('appContact').value = DEMO_USER.contact;
-    document.getElementById('appPhone').value = DEMO_USER.contactPhone;
-    document.getElementById('appLicense').innerHTML = licenseSvg();
+    renderAppCert();
     document.getElementById('appAux').value = '';
     document.getElementById('appKey').value = '';
     renderIdCard('front'); renderIdCard('back');
@@ -1925,7 +1979,8 @@ document.addEventListener('click', function (e) {
       generateTime: applyNow(),
       signTime: '',
       reviewer: '', reviewStage: '', reviewTime: '',
-      partyB: pb(DEMO_USER.company, DEMO_USER.companyAddr || '', DEMO_USER.contact, DEMO_USER.contactPhone, DEMO_USER.email, '', '', ''),
+      partyB: certFieldList(loadCertData()),
+      partyBName: certName(loadCertData()),
       crew: emptyCrew(),
       dramas: APPLY.dramas.slice(),
       idFront: APPLY.idFront,
@@ -2017,8 +2072,8 @@ document.addEventListener('click', function (e) {
       var fullName = contractTitle(c);
       if (name && fullName.indexOf(name) === -1) return false;
       if (no && c.no.indexOf(no) === -1) return false;
-      if (company && c.partyB[0].value.indexOf(company) === -1) return false;
-      if (selectedTypes.length > 0 && selectedTypes.indexOf(c.type || 'auth') === -1) return false;
+      if (company && (c.partyBName || '').indexOf(company) === -1) return false;
+      if (selectedTypes.length > 0 && selectedTypes.indexOf(c.coopKind || '') === -1) return false;
       if (selectedStatus.length > 0 && selectedStatus.indexOf(c.status) === -1) return false;
       if (gen.start && (!c.generateTime || c.generateTime < gen.start)) return false;
       if (gen.end && (!c.generateTime || c.generateTime > gen.end)) return false;
@@ -2069,15 +2124,16 @@ document.addEventListener('click', function (e) {
     var list = filteredContracts();
     var tbody = document.getElementById('contractList');
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-text">' + t('暂无相关合同') + '</div></div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-text">' + t('暂无相关合同') + '</div></div></td></tr>';
       return;
     }
     tbody.innerHTML = list.map(function (c) {
       return '<tr>' +
         '<td><div class="cell-title">' + contractTitle(c) + '</div>' +
           '<div class="contract-no">' + c.no + '</div></td>' +
-        '<td>' + (c.partyB[0].value || '—') + '</td>' +
-        '<td style="white-space:nowrap">' + typeLabel(c.type || 'auth') + '</td>' +
+        '<td>' + (c.partyBName || (c.partyB[0] && c.partyB[0].value) || '—') + '</td>' +
+        '<td style="white-space:nowrap">' + (c.coopKind || '—') + '</td>' +
+        '<td>' + (c.business || '—') + '</td>' +
         '<td>' + renderStatusCell(c) + '</td>' +
         '<td class="mono text-2">' + (c.generateTime || '—') + '</td>' +
         '<td class="mono text-2">' + (c.signTime || '—') + '</td>' +
@@ -2191,7 +2247,7 @@ function viewContract(no) {
     '</div>';
 
     html += '<div class="form-group-title" style="margin-top:6px">' + t('签约信息') + '</div>';
-    html += '<div style="font-size:12px;color:var(--text-3);margin:0 0 14px">' + t('以下信息同步自认证信息，如有变更请直接修改') + '</div>';
+    html += '<div style="font-size:12px;color:var(--text-3);margin:0 0 14px">' + t('以下信息同步自主体认证信息') + '</div>';
     c.partyB.forEach(function (f, i) {
       html += '<div class="form-item">' +
         '<label class="form-label">' + t(f.label) + '</label>' +
@@ -2258,7 +2314,7 @@ function viewContract(no) {
         c.crew[k][sub] = el.value.trim();
       });
     } else {
-      // 成品剧不需要制作团队，清空团队信息
+      // 成品剧 / 剧本不需要制作团队，清空团队信息
       c.crew = emptyCrew();
     }
     c.status = 'generating';

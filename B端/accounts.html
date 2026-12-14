@@ -516,7 +516,9 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
   .table-wrap { overflow-x: auto; }
   /* 多商务后列宽不够，固定总宽改为横向滚动，避免文字折行 */
-  #subjectTable { width: 1500px; table-layout: fixed; }
+  #subjectTable { width: 1560px; table-layout: fixed; }
+  /* 本页已无多选列，首列从 0 固定 */
+  #subjectTable .sticky-l2 { left: 0; }
   .table { min-width: 1180px; }
 
   .cert-block { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
@@ -567,6 +569,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
             <div class="search-item">
               <label>主体名称</label>
               <input type="text" class="ant-input" id="searchSubjectName" placeholder="请输入主体名称" style="width:160px">
+            </div>
+            <div class="search-item">
+              <label>主体类型</label>
+              <select class="ant-input" id="searchCertType" style="width:110px">
+                <option value="">全部</option>
+                <option value="company">企业</option>
+                <option value="personal">个人</option>
+              </select>
             </div>
             <!-- 审核状态（仅全部子页） -->
             <div class="search-item" id="statusWrap" style="display:none">
@@ -635,13 +645,6 @@ textarea.form-input { resize: vertical; min-height: 90px; }
           <button class="btn btn-primary" onclick="renderList()">搜索</button>
           <button class="btn btn-outline" onclick="resetSearch()">重置</button>
         </div>
-      </div>
-
-      <!-- 批量操作栏 -->
-      <div class="batch-bar">
-        <span class="sel-info">已选 <b id="selCount">0</b> 项</span>
-        <button class="btn btn-primary btn-sm" onclick="batchPass()">批量通过</button>
-        <button class="btn btn-danger btn-sm" onclick="batchReject()">批量驳回</button>
       </div>
 
       <div class="table-wrap">
@@ -1665,7 +1668,6 @@ function renderSidebar(active) {
   var items = [
     { key: 'accounts', label: '主体认证', href: 'accounts.html' },
     { key: 'contracts', label: '合同列表', href: 'contracts.html' },
-    { key: 'partners', label: '合作商管理', href: 'partners.html' },
     { key: 'strategies', label: '分成策略', href: 'strategies.html' },
     { key: 'earnings', label: '收益明细', href: 'earnings.html' },
     { key: 'config', label: '系统配置', sub: [
@@ -1997,6 +1999,21 @@ var DEMO_SUBJECTS = [
       business: '芋头', businesses: ['芋头']
     },
     exclusiveRate: '', nonExclusiveRate: ''
+  },
+  {
+    subjectId: 'SUB1006-01', accountId: '1002', subjectName: '李婷（个人）', subjectType: 'personal', isDefault: false,
+    certStatus: 'certed', reviewer: '禾呈', reviewStage: '', reviewTime: '2026-11-20 10:00:00', certSubmitTime: '2026-11-19 16:00:00',
+    cert: {
+      certType: 'personal', bankRegion: 'overseas',
+      personName: '李婷', idNo: '330106199203031234',
+      contactAddr: '杭州市余杭区文一西路969号', contactPhone: '15912342211', contactEmail: 'liting@qq.com',
+      bankName: 'LI TING', bankAccount: '6222000099998888', bankBranch: 'Bank of China, Hangzhou Branch',
+      payeeAddr: 'No.969, Wenyi West Road, Yuhang District, Hangzhou, China',
+      bankAddr: 'No.1, Qingchun Road, Shangcheng District, Hangzhou, China',
+      swift: 'BKCHCNBJ', iban: 'CN22 3344 5566 7788',
+      business: '禾呈', businesses: ['禾呈', '大料']
+    },
+    exclusiveRate: '', nonExclusiveRate: ''
   }
 ];
 
@@ -2024,7 +2041,6 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   document.getElementById('sidebar-root').innerHTML = renderSidebar('accounts');
 
   var VIEW = 'all';
-  var selected = [];          // 多选（存主体 subjectId）
   var currentBizIds = [];
   var currentRejectIds = [];
   var currentSubjectId = null;
@@ -2073,6 +2089,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   function filteredSubjects() {
     var account = document.getElementById('searchAccountHidden').value;
     var subjectName = document.getElementById('searchSubjectName').value.trim();
+    var certType = document.getElementById('searchCertType').value;
     var email = document.getElementById('searchEmail').value.trim();
     var phone = document.getElementById('searchPhone').value.trim();
     var business = document.getElementById('searchBusiness').value;
@@ -2084,6 +2101,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
       var a = accountOfSubject(s);
       if (account && (a.nickname + '(' + a.id + ')') !== account) return false;
       if (subjectName && s.subjectName.indexOf(subjectName) === -1) return false;
+      if (certType && (s.cert.certType || 'company') !== certType) return false;
       if (email && a.email.indexOf(email) === -1) return false;
       if (phone && a.phone.indexOf(phone) === -1) return false;
       if (business && (s.cert.businesses || [s.cert.business]).indexOf(business) === -1) return false;
@@ -2105,6 +2123,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     document.getElementById('searchAccount').value = '';
     document.getElementById('searchAccountHidden').value = '';
     document.getElementById('searchSubjectName').value = '';
+    document.getElementById('searchCertType').value = '';
     document.getElementById('searchEmail').value = '';
     document.getElementById('searchPhone').value = '';
     document.getElementById('searchBusiness').value = '';
@@ -2118,9 +2137,8 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   }
 
   function renderHead() {
-    var cols = [['', '36px'], ['主体', '170px'], ['所属账号', '140px'], ['手机号', '115px'], ['邮箱', '140px'], ['商务', '130px'], ['注册时间', '150px'], ['认证状态', '90px'], ['审核人', '70px'], ['提交认证时间', '150px'], ['审核时间', '150px'], ['操作', '159px']];
+    var cols = [['主体', '170px'], ['主体类型', '90px'], ['所属账号', '140px'], ['手机号', '115px'], ['邮箱', '140px'], ['商务', '130px'], ['注册时间', '150px'], ['认证状态', '90px'], ['审核人', '70px'], ['提交认证时间', '150px'], ['审核时间', '150px'], ['操作', '159px']];
     document.getElementById('tableHead').innerHTML = '<tr>' + cols.map(function (c) {
-      if (c[0] === '') return '<th class="cb-col sticky-l" style="width:' + c[1] + '"><input type="checkbox" id="checkAll" onchange="toggleCheckAll()"></th>';
       if (c[0] === '主体') return '<th class="sticky-l2" style="width:' + c[1] + '">' + c[0] + '</th>';
       if (c[0] === '操作') return '<th class="th-op sticky-r" style="width:' + c[1] + '">' + c[0] + '</th>';
       return '<th style="width:' + c[1] + '">' + c[0] + '</th>';
@@ -2131,109 +2149,11 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     return certStatusTag(s.certStatus);
   }
 
-  function renderOps(s) {
-    var ops = [];
-    ops.push('<span class="op-link" onclick="viewCert(\'' + s.subjectId + '\')">详情</span>');
-    // 待审核 / 已认证 可编辑海外主体信息
-    if (s.certStatus === 'pending' || s.certStatus === 'certed') {
-      ops.push('<span class="op-link" onclick="openCertEdit(\'' + s.subjectId + '\')">编辑</span>');
-    }
-    ops.push('<span class="op-link" onclick="openBizEdit(\'' + s.subjectId + '\')">编辑商务</span>');
-    return '<div class="op-col">' + ops.join('') + '</div>';
-  }
-
-  function renderList() {
-    var list = filteredSubjects();
-    renderHead();
-    document.getElementById('checkAll').checked = false;
-
-    var tbody = document.getElementById('accountList');
-    var colSpan = 12;
-    if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="' + colSpan + '"><div class="empty"><div class="empty-text">暂无相关主体</div></div></td></tr>';
-      return;
-    }
-    tbody.innerHTML = list.map(function (s) {
-      var a = accountOfSubject(s);
-      var checked = selected.indexOf(s.subjectId) !== -1;
-      var isPerson = (s.cert.certType === 'personal');
-      var subjectCell = '<div class="cell-main">' + (isPerson ? (s.cert.personName || s.cert.company) : (s.cert.company || s.subjectName)) + '</div>' +
-        '<div class="cell-sub">' + (isPerson ? '<span class="tag tag-blue">个人</span>' : '<span class="tag tag-purple">企业</span>') + '</div>';
-      var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + a.id + '\')">' +
-        '<div class="cell-main">' + a.nickname + '（' + a.id + '）</div>' +
-        '<div class="cell-sub">' + (s.cert.domesticCompanyName || '—') + '</div>' +
-      '</div>';
-      var row = '<tr>' +
-        '<td class="cb-col sticky-l"><input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleSelect(\'' + s.subjectId + '\')"></td>' +
-        '<td class="sticky-l2">' + subjectCell + '</td>' +
-        '<td>' + accountCell + '</td>' +
-        '<td class="mono text-2">' + a.phone + '</td>' +
-        '<td class="text-2 mono">' + a.email + '</td>' +
-        '<td style="white-space:nowrap">' + ((s.cert.businesses || [s.cert.business]).join('、') || '—') + '</td>' +
-        '<td class="mono text-2">' + (a.registerTime || '—') + '</td>';
-      if (VIEW === 'all') {
-        row += '<td>' + certStatusCell(s) + '</td>' +
-          '<td>' + (s.reviewer || '—') + '</td>';
-      }
-      row += '<td class="mono text-2">' + (s.certSubmitTime || '—') + '</td>';
-      if (VIEW === 'all') {
-        row += '<td class="mono text-2">' + (s.reviewTime || '—') + '</td>';
-      }
-      row += '<td class="sticky-r">' + renderOps(s) + '</td></tr>';
-      return row;
-    }).join('');
-  }
-
-  // ========== 多选 ==========
-  function toggleSelect(id) { toggleInArr(selected, id); renderList(); }
-  function toggleCheckAll() {
-    var all = document.getElementById('checkAll').checked;
-    var list = filteredSubjects();
-    if (all) list.forEach(function (s) { if (selected.indexOf(s.subjectId) === -1) selected.push(s.subjectId); });
-    else { var ids = list.map(function (s) { return s.subjectId; }); selected = selected.filter(function (id) { return ids.indexOf(id) === -1; }); }
-    renderList();
-  }
-  function selectedSubjects() { return selected.map(findSubject).filter(Boolean); }
-
-  // ========== 批量操作 ==========
-  function batchPass() {
-    var list = selectedSubjects();
-    if (!list.length) { showToast('请先选择要操作的数据', 'err'); return; }
-    currentBizIds = list.map(function (s) { return s.subjectId; });
-    openModal('bizModal');
-  }
-  function batchReject() {
-    var list = selectedSubjects();
-    if (!list.length) { showToast('请先选择要操作的数据', 'err'); return; }
-    currentRejectIds = list.map(function (s) { return s.subjectId; });
-    document.getElementById('rejectAccountName').textContent = '已选 ' + currentRejectIds.length + ' 个主体';
-    document.getElementById('rejectReasonInput').value = '';
-    updateRejectCount();
-    openModal('rejectModal');
-  }
-
-  // ========== 通过 / 驳回（作用于主体，通过时设置主体级分成比例） ==========
-  function doPass() {
-    currentBizIds.forEach(function (id) {
-      var s = findSubject(id);
-      if (!s) return;
-      s.certStatus = 'certed'; s.reviewStage = '';
-      s.reviewer = CURRENT_OPERATOR; s.reviewTime = nowStr();
-    });
-    selected = []; renderList();
-    showToast('已通过', 'ok');
-  }
-  function confirmBiz() {
-    closeModal('bizModal');
-    closeModal('certModal');
-    doPass();
-  }
-
-  // ========== 编辑主体（仅海外主体信息） ==========
-  var certEditId = null;
+  // ========== 编辑主体（按主体类型 / 银行卡地区） ==========
   var CE_TYPE = 'company';
   var CE_BANK = 'domestic';
   var certEditId = null;
+  var MS_ARROW_ICON = '<span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
   function setCeType(t) {
     CE_TYPE = t;
@@ -2334,105 +2254,104 @@ DEMO_SUBJECTS.forEach(function (s, i) {
     showToast('主体信息已保存', 'ok');
   }
 
-
-  // ========== 编辑商务（列表所有数据可用；仅商务，可输入匹配的单选下拉） ==========
-  var bizEditSubjectId = null;
-  var bizPicked = [];
+  // ========== 编辑商务（多选） ==========
+  var bizEditId = null;
+  var msBiz = [];
 
   function renderBizMs() {
     var box = document.getElementById('bizMsBox');
     var panel = document.getElementById('bizMsPanel');
-    var arrow = '<span class="ms-arrow"><svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-    if (!bizPicked.length) {
-      box.innerHTML = '<span class="ms-ph">请选择商务</span>' + arrow;
+    if (!box || !panel) return;
+    if (msBiz.length === 0) {
+      box.innerHTML = '<span class="ms-ph">请选择商务</span>' + MS_ARROW_ICON;
     } else {
-      box.innerHTML = bizPicked.map(function (b) {
-        return '<span class="ms-tag">' + b + '<span class="ms-x" onclick="removeBiz(\'' + b + '\', event)">×</span></span>';
-      }).join('') + arrow;
+      box.innerHTML = msBiz.map(function (v) { return '<span class="ms-tag">' + v + '</span>'; }).join('') + MS_ARROW_ICON;
     }
-    panel.innerHTML = BUSINESS_LIST.map(function (b) {
-      var on = bizPicked.indexOf(b) !== -1;
-      return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickBiz(\'' + b + '\', event)"><span class="ms-check">✓</span>' + b + '</div>';
+    panel.innerHTML = BUSINESS_LIST.map(function (o) {
+      var on = msBiz.indexOf(o) !== -1;
+      return '<div class="ms-opt' + (on ? ' checked' : '') + '" onclick="pickBizMs(\'' + o + '\', event)"><span class="ms-check">✓</span>' + o + '</div>';
     }).join('');
   }
   function toggleBizMs(e) {
     e.stopPropagation();
     document.getElementById('bizMsPanel').classList.toggle('show');
   }
-  function pickBiz(b, e) {
+  function pickBizMs(v, e) {
     e.stopPropagation();
-    var i = bizPicked.indexOf(b);
-    if (i === -1) bizPicked.push(b); else bizPicked.splice(i, 1);
+    var i = msBiz.indexOf(v);
+    if (i === -1) msBiz.push(v); else msBiz.splice(i, 1);
     renderBizMs();
   }
-  function removeBiz(b, e) {
-    e.stopPropagation();
-    var i = bizPicked.indexOf(b);
-    if (i !== -1) bizPicked.splice(i, 1);
-    renderBizMs();
-  }
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('#bizMsWrap')) {
-      var pn = document.getElementById('bizMsPanel');
-      if (pn) pn.classList.remove('show');
-    }
-  });
 
   function openBizEdit(subjectId) {
     var s = findSubject(subjectId);
     if (!s) return;
-    bizEditSubjectId = subjectId;
-    bizPicked = (s.cert.businesses || [s.cert.business]).filter(Boolean).slice();
+    bizEditId = subjectId;
+    msBiz = ((s.cert && (s.cert.businesses || (s.cert.business ? [s.cert.business] : []))) || []).slice();
     renderBizMs();
     openModal('bizEditModal');
   }
+
   function confirmBizEdit() {
-    var s = findSubject(bizEditSubjectId);
+    var s = findSubject(bizEditId);
     if (!s) return;
-    if (!bizPicked.length) { showToast('请至少选择一位商务', 'err'); return; }
-    s.cert.businesses = bizPicked.slice();
-    s.cert.business = bizPicked[0];
+    if (!msBiz.length) { showToast('请选择商务', 'err'); return; }
+    s.cert = s.cert || {};
+    s.cert.businesses = msBiz.slice();
+    s.cert.business = msBiz[0];
     closeModal('bizEditModal');
     renderList();
-    showToast('商务已更新为「' + bizPicked.join('、') + '」', 'ok');
-  }
-  function updateRejectCount() {
-    var el = document.getElementById('rejectReasonInput');
-    var cnt = document.getElementById('rejectCount');
-    if (el && cnt) cnt.textContent = el.value.length + ' / 500';
-  }
-  function doReject(reason) {
-    currentRejectIds.forEach(function (id) {
-      var s = findSubject(id);
-      if (!s) return;
-      s.certStatus = 'rejected'; s.reviewStage = '';
-      s.reviewer = CURRENT_OPERATOR; s.reviewTime = nowStr();
-      s.rejectReason = reason;
-    });
-    selected = []; renderList();
-    showToast('已驳回', 'ok');
-  }
-  function confirmReject() {
-    var reason = document.getElementById('rejectReasonInput').value.trim();
-    if (!reason) { showToast('请填写驳回原因', 'err'); return; }
-    closeModal('rejectModal');
-    closeModal('certModal');
-    doReject(reason);
+    showToast('商务已更新', 'ok');
   }
 
-  // ========== 单条操作 ==========
-  function claimOne(id) {
-    var s = findSubject(id);
-    if (s) { s.reviewStage = 'claimed'; s.reviewer = CURRENT_OPERATOR; }
-    renderList();
-    viewCert(id);
-    showToast('已领取，展开详情', 'ok');
+  function renderOps(s) {
+    var ops = [];
+    ops.push('<span class="op-link" onclick="viewCert(\'' + s.subjectId + '\')">详情</span>');
+    // 待审核 / 已认证 可编辑海外主体信息
+    if (s.certStatus === 'pending' || s.certStatus === 'certed') {
+      ops.push('<span class="op-link" onclick="openCertEdit(\'' + s.subjectId + '\')">编辑</span>');
+    }
+    ops.push('<span class="op-link" onclick="openBizEdit(\'' + s.subjectId + '\')">编辑商务</span>');
+    return '<div class="op-col">' + ops.join('') + '</div>';
   }
 
-  function nowStr() {
-    var d = new Date();
-    function p(n) { return (n < 10 ? '0' : '') + n; }
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  function renderList() {
+    var list = filteredSubjects();
+    renderHead();
+
+    var tbody = document.getElementById('accountList');
+    var colSpan = 12;
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="' + colSpan + '"><div class="empty"><div class="empty-text">暂无相关主体</div></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (s) {
+      var a = accountOfSubject(s);
+      var isPerson = (s.cert.certType === 'personal');
+      var subjectCell = '<div class="cell-main">' + (isPerson ? (s.cert.personName || s.cert.company) : (s.cert.company || s.subjectName)) + '</div>';
+      var typeCell = '<span class="tag tag-blue">' + (isPerson ? '个人' : '企业') + '</span>';
+      var accountCell = '<div class="account-cell" onclick="viewAccount(\'' + a.id + '\')">' +
+        '<div class="cell-main">' + a.nickname + '（' + a.id + '）</div>' +
+      '</div>';
+      var row = '<tr>' +
+        '<td class="sticky-l2">' + subjectCell + '</td>' +
+        '<td>' + typeCell + '</td>' +
+        '<td>' + accountCell + '</td>' +
+        '<td class="mono text-2">' + a.phone + '</td>' +
+        '<td class="text-2 mono">' + a.email + '</td>' +
+        '<td style="white-space:nowrap">' + ((s.cert.businesses || [s.cert.business]).join('、') || '—') + '</td>' +
+        '<td class="mono text-2">' + (a.registerTime || '—') + '</td>';
+      if (VIEW === 'all') {
+        row += '<td>' + certStatusCell(s) + '</td>' +
+          '<td>' + (s.reviewer || '—') + '</td>';
+      }
+      row += '<td class="mono text-2">' + (s.certSubmitTime || '—') + '</td>';
+      if (VIEW === 'all') {
+        row += '<td class="mono text-2">' + (s.reviewTime || '—') + '</td>';
+      }
+      row += '<td class="sticky-r">' + renderOps(s) + '</td></tr>';
+      return row;
+    }).join('');
   }
 
   // ========== 认证信息弹窗（详情，含通过/驳回） ==========
@@ -2495,7 +2414,6 @@ DEMO_SUBJECTS.forEach(function (s, i) {
       html += certField('联系人', cert.contact);
       html += certField('联系电话', cert.contactPhone);
       html += certField('联系邮箱', cert.contactEmail);
-      html += certField('营业执照', cert.bizLicense ? '<span class="tag tag-gray" style="margin:0">' + cert.bizLicense + '</span>' : '');
     }
     html += '<div style="font-size:13px;font-weight:600;color:var(--text);padding:12px 0 4px;margin-top:4px;border-bottom:1px solid var(--border-strong)">银行卡信息（' + (isOverseas ? '海外银行卡' : '国内银行卡') + '）</div>';
     html += certField('开户名称', cert.bankName);
@@ -2523,6 +2441,7 @@ DEMO_SUBJECTS.forEach(function (s, i) {
   // 点击外部关闭下拉
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.autocomplete')) document.querySelectorAll('.ac-panel').forEach(function (p) { p.classList.remove('show'); });
+    if (!e.target.closest('#bizMsWrap')) { var bp = document.getElementById('bizMsPanel'); if (bp) bp.classList.remove('show'); }
     if (!e.target.closest('#statusBox') && !e.target.closest('#statusPanel')) { document.getElementById('statusPanel').classList.remove('show'); document.getElementById('statusBox').classList.remove('open'); }
     if (!e.target.closest('#rpReviewWrap')) { document.getElementById('rpReviewWrapPanel').classList.remove('show'); document.getElementById('rpReviewWrapBox').classList.remove('open'); }
     if (!e.target.closest('#rpRegisterWrap')) { document.getElementById('rpRegisterWrapPanel').classList.remove('show'); document.getElementById('rpRegisterWrapBox').classList.remove('open'); }

@@ -1894,27 +1894,6 @@ document.addEventListener('click', function (e) {
           '<div class="field-label-cell">' + t('简介') + '</div>' +
           '<div class="field-value-cell">' + esc(d.intro) + '</div>' +
         '</div>' +
-        '<div class="field-row">' +
-          '<div class="field-label-cell">' + t(mainSubj.certType === 'personal' ? '姓名' : '企业名称') + '</div>' +
-          '<div class="field-value-cell">' + esc(mainSubj.certType === 'personal' ? (mainSubj.personName || '') : (mainSubj.company || mainSubj.domesticCompanyName || '')) + '</div>' +
-        '</div>' +
-        (mainSubj.certType === 'personal'
-          ? '<div class="field-row">' +
-              '<div class="field-label-cell">' + t('身份证号') + '</div>' +
-              '<div class="field-value-cell">' + esc(mainSubj.idNo || '') + '</div>' +
-            '</div>'
-          : '<div class="field-row">' +
-              '<div class="field-label-cell">' + t('统一社会信用代码') + '</div>' +
-              '<div class="field-value-cell">' + esc(mainSubj.creditCode || mainSubj.domesticCompanyName || '') + '</div>' +
-            '</div>' +
-            '<div class="field-row">' +
-              '<div class="field-label-cell">' + t('营业执照') + '</div>' +
-              '<div class="field-value-cell"><span class="op-link" onclick="viewBizLicense()">' + t('查看') + '</span></div>' +
-            '</div>') +
-        '<div class="field-row">' +
-          '<div class="field-label-cell">' + t('商务') + '</div>' +
-          '<div class="field-value-cell">' + (mainSubj.business ? esc(mainSubj.business) : '—') + '</div>' +
-        '</div>' +
       '</div>';
   }
 
@@ -2185,28 +2164,8 @@ document.addEventListener('click', function (e) {
   // 操作按钮按（认证状态 × 合同签署状态）
   function subjectOps(s) {
     var ops = '<span class="op-link" onclick="subjectDetail(\'' + s.id + '\')">认证详情</span>';
-    if (s.certStatus === 'pending') {
-      // 审核中：仅认证详情
-    } else if (s.certStatus === 'rejected') {
+    if (s.certStatus === 'rejected') {
       ops += '<span class="op-link" onclick="subjectResubmit(\'' + s.id + '\')">重新提交</span>';
-    } else { // 审核通过
-      if (s.contractStatus === 'fill') {
-        ops += '<span class="op-link" onclick="subjectFillContract(\'' + s.id + '\')">合同信息填写</span>' +
-               '<span class="op-link" onclick="subjectPreviewContract()">合同模板预览</span>';
-      } else if (s.contractStatus === 'generating') {
-        ops += '<span class="op-link" onclick="subjectViewContract(\'' + s.id + '\')">合同信息查看</span>' +
-               '<span class="op-link" onclick="subjectPreviewContract()">合同模板预览</span>';
-      } else if (s.contractStatus === 'refill') {
-        ops += '<span class="op-link" onclick="subjectFillContract(\'' + s.id + '\')">合同信息填写</span>' +
-               '<span class="op-link" onclick="subjectPreviewContract()">合同模板预览</span>';
-      } else if (s.contractStatus === 'pending') {
-        ops += '<span class="op-link" onclick="subjectViewContract(\'' + s.id + '\')">合同信息查看</span>' +
-               '<span class="op-link" onclick="subjectPreviewContract()">合同模板预览</span>' +
-               '<span class="op-link" onclick="subjectSign(\'' + s.id + '\')">签署完成</span>';
-      } else if (s.contractStatus === 'done') {
-        ops += '<span class="op-link" onclick="subjectViewContract(\'' + s.id + '\')">合同信息查看</span>' +
-               '<span class="op-link" onclick="subjectDownload()">合同下载</span>';
-      }
     }
     return ops;
   }
@@ -2214,30 +2173,20 @@ document.addEventListener('click', function (e) {
   function renderSubjectCard() {
     var rows = SUBJECTS.map(function (s) {
       var cert = SUBJ_CERT_STATUS[s.certStatus] || { label: s.certStatus, cls: 'tag-gray' };
-      var con = SUBJ_CONTRACT_STATUS[s.contractStatus] || { label: s.contractStatus, cls: 'tag-gray' };
-      var conHtml = s.contractStatus
-        ? '<span class="tag ' + con.cls + '">' + con.label + '</span>'
-        : '<span class="text-3">—</span>';
       var certCell = '<span class="tag ' + cert.cls + '">' + cert.label + '</span>';
       if (s.certStatus === 'rejected') {
         certCell += '<div class="reason-link" onclick="subjectRejectReason(\'' + s.id + '\', \'cert\')">查看原因</div>';
       }
-      var conCell = conHtml;
-      if (s.contractStatus === 'refill') {
-        conCell += '<div class="reason-link" onclick="subjectRejectReason(\'' + s.id + '\', \'contract\')">查看原因</div>';
-      }
-      var typeTag = s.certType === 'personal'
-        ? '<span class="tag tag-blue">个人</span>'
-        : '<span class="tag tag-purple">企业</span>';
+      var typeTag = '<span class="tag tag-blue">' + (s.certType === 'personal' ? '个人' : '企业') + '</span>';
       var nameTxt = s.certType === 'personal' ? (s.personName || s.company) : s.company;
       return '<tr>' +
-        '<td><div class="subj-name">' + esc(nameTxt) + (s.isDefault ? '<span class="subj-tag"><span class="tag tag-pink">主主体</span></span>' : '') + '</div></td>' +
+        '<td><div class="subj-name">' + esc(nameTxt) + '</div></td>' +
         '<td>' + typeTag + '</td>' +
+        '<td>' + (s.business ? esc(s.business) : '—') + '</td>' +
         '<td>' + esc(s.contact) + '</td>' +
         '<td>' + esc(s.contactPhone) + '</td>' +
         '<td>' + esc(s.contactEmail) + '</td>' +
         '<td>' + certCell + '</td>' +
-        '<td>' + conCell + '</td>' +
         '<td><div class="subj-ops">' + subjectOps(s) + '</div></td>' +
       '</tr>';
     }).join('');
@@ -2248,7 +2197,7 @@ document.addEventListener('click', function (e) {
       '<div style="font-size:12px;color:var(--text-3);margin:-6px 0 14px">如主体信息录入错误需要修改，请联系负责商务</div>' +
       '<div class="subj-table-wrap" style="overflow-x:auto">' +
       '<table class="subj-table"><thead><tr>' +
-        '<th>主体名称</th><th>主体类型</th><th>联系人</th><th>联系电话</th><th>联系邮箱</th><th>认证状态</th><th>合同签署状态</th><th>操作</th>' +
+        '<th>主体名称</th><th>主体类型</th><th>商务</th><th>联系人</th><th>联系电话</th><th>联系邮箱</th><th>认证状态</th><th>操作</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table>' +
       '</div>';
   }
@@ -2419,11 +2368,9 @@ document.addEventListener('click', function (e) {
     openModal('modDetailModal');
   }
 
-  // 审核驳回 → 重新提交（打开编辑弹窗，支持修改）
+  // 审核驳回 → 重新提交（进入二级页，可重新选择主体类型）
   function subjectResubmit(id) {
-    var s = SUBJECTS.find(function (x) { return x.id === id; });
-    if (!s) return;
-    openSubjectModal(s);
+    location.href = 'cert-type.html';
   }
 
   // 合同信息填写：仅乙方信息（读取自认证信息，不支持修改，不展示模块标题）
