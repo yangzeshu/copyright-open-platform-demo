@@ -781,10 +781,22 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 <div class="modal-mask" id="manualModal">
   <div class="modal" style="width:560px">
     <div class="modal-head">
-      <div class="modal-title">手动上传合同</div>
+      <div class="modal-title" id="manualTitle">手动上传合同</div>
       <span class="modal-close" onclick="closeManualUpload()"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
     </div>
     <div class="modal-body">
+      <div id="muEditHead" style="display:none">
+        <div class="form-row">
+          <div class="form-item">
+            <label class="form-label">合同编号<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="muEditNo" placeholder="请输入合同编号" maxlength="50" style="width:100%">
+          </div>
+          <div class="form-item">
+            <label class="form-label">合同名称<span class="req">*</span></label>
+            <input type="text" class="ant-input" id="muEditName" placeholder="请输入合同名称" maxlength="100" style="width:100%">
+          </div>
+        </div>
+      </div>
       <div class="form-item">
         <label class="form-label">主体<span class="req">*</span></label>
         <div class="autocomplete">
@@ -927,33 +939,26 @@ textarea.form-input { resize: vertical; min-height: 90px; }
         </div>
       </div>
 
-      <!-- e签宝：单行输入合同名称 / 合同ID -->
+      <!-- e签宝：一个输入框，支持多个信封 -->
       <div id="muEsignBlock">
-        <div class="form-item">
-          <label class="form-label">授权入驻合同<span class="req">*</span></label>
-          <input type="text" class="ant-input" id="muFw" placeholder="请输入授权入驻合同的合同名称 / 合同ID" style="width:100%">
-        </div>
         <div class="form-item" style="margin-bottom:0">
-          <label class="form-label">保密协议<span class="req">*</span></label>
-          <input type="text" class="ant-input" id="muNda" placeholder="请输入保密协议的合同名称 / 合同ID" style="width:100%">
+          <label class="form-label">e签宝合同<span class="req">*</span></label>
+          <input type="text" class="ant-input" id="muEsignIds" placeholder='支持关联多个信封，用","隔开' style="width:100%">
         </div>
       </div>
 
-      <!-- 线下合同：上传 PDF -->
+      <!-- 线下合同：上传 PDF（最多 9 个） -->
       <div id="muOfflineBlock" style="display:none">
-        <div class="form-item">
-          <label class="form-label">授权入驻合同（PDF）<span class="req">*</span></label>
-          <div class="file-drop" id="muFwDrop" onclick="pickMuFile('framework')"></div>
-        </div>
         <div class="form-item" style="margin-bottom:0">
-          <label class="form-label">保密协议（PDF）<span class="req">*</span></label>
-          <div class="file-drop" id="muNdaDrop" onclick="pickMuFile('nda')"></div>
+          <label class="form-label">线下合同（PDF）<span class="req">*</span></label>
+          <div class="file-drop" id="muOfflineDrop" onclick="pickMuOfflineFile()"></div>
+          <div id="muOfflineList" style="margin-top:8px"></div>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeManualUpload()">取消</button>
-      <button class="btn btn-primary" onclick="submitManualUpload()">确定</button>
+      <button class="btn btn-primary" id="manualSubmitBtn" onclick="submitManualUpload()">确定</button>
     </div>
   </div>
 </div>
@@ -2407,6 +2412,7 @@ var DEMO_ACCOUNTS = [
 
   // 合同标题：{主体名称}_{合作类型}授权入驻合同
   function contractTitle(c) {
+    if (c.name) return c.name;
     return c.company + '_' + (c.coopKind || '') + '授权入驻合同';
   }
 
@@ -2461,14 +2467,31 @@ var DEMO_ACCOUNTS = [
 
   // ========== 手动上传合同 ==========
   var MU_TYPE = 'esign';
-  var MU_FILES = { framework: '', nda: '' };
+  var MU_OFFLINE = [];
+
+  var EDIT_NO = null;
 
   function openManualUpload() {
+    EDIT_NO = null;
     MU_TYPE = 'esign';
     MU_FILES = { framework: '', nda: '' };
-    ['muSubject', 'muFw', 'muNda', 'muContractNo', 'muPaContact', 'muPaPhone', 'muPaEmail', 'muPaTerm', 'muSettle'].forEach(function (id) {
+    var eh = document.getElementById('muEditHead');
+    if (eh) eh.style.display = 'none';
+    var mt = document.getElementById('manualTitle');
+    if (mt) mt.textContent = '手动上传合同';
+    var msb = document.getElementById('manualSubmitBtn');
+    if (msb) msb.textContent = '确定';
+    ['muSubject', 'muEsignIds', 'muContractNo', 'muPaContact', 'muPaPhone', 'muPaEmail', 'muPaTerm', 'muSettle'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.value = '';
     });
+    // 新增模式：主体 / 合作类型可编辑，制作团队区按合作类型展示
+    var muSubjEl = document.getElementById('muSubject');
+    if (muSubjEl) { muSubjEl.disabled = false; muSubjEl.style.background = ''; muSubjEl.style.color = ''; }
+    var muKindEl = document.getElementById('muCoopKind');
+    if (muKindEl) { muKindEl.disabled = false; muKindEl.style.background = ''; muKindEl.style.color = ''; }
+    var crewSec = document.getElementById('muCrewSection');
+    if (crewSec) crewSec.style.display = '';
+    MU_OFFLINE = [];
     var subjHidden = document.getElementById('muSubjectValue');
     if (subjHidden) subjHidden.value = '';
     setMuType('esign');
@@ -2479,7 +2502,7 @@ var DEMO_ACCOUNTS = [
     initInvoiceForm('mu');
     onMuKindChange();          // 清空合同模板可选枚举，制作团队默认展示
     renderMuCrew(null);
-    renderMuFiles();
+    renderMuOffline();
     openModal('manualModal');
   }
   function closeManualUpload() { closeModal('manualModal'); }
@@ -2494,35 +2517,32 @@ var DEMO_ACCOUNTS = [
     document.getElementById('muOfflineBlock').style.display = t === 'offline' ? 'block' : 'none';
   }
 
-  // 演示：点击即选中一个 PDF
-  function pickMuFile(kind) {
-    MU_FILES[kind] = kind === 'framework'
-      ? '授权入驻合同（双方盖章）.pdf'
-      : '保密协议（双方盖章）.pdf';
-    renderMuFiles();
+  // 线下合同：最多 9 个 PDF
+  function pickMuOfflineFile() {
+    if (MU_OFFLINE.length >= 9) { showToast('最多上传 9 个 PDF 文件', 'err'); return; }
+    MU_OFFLINE.push('线下合同' + (MU_OFFLINE.length + 1) + '（双方盖章）.pdf');
+    renderMuOffline();
   }
-  function clearMuFile(kind, e) {
+  function clearMuOfflineFile(idx, e) {
     if (e) e.stopPropagation();
-    MU_FILES[kind] = '';
-    renderMuFiles();
+    MU_OFFLINE.splice(idx, 1);
+    renderMuOffline();
   }
-  function renderMuFiles() {
-    renderOneMuFile('muFwDrop', 'framework', '点击上传授权入驻合同 PDF');
-    renderOneMuFile('muNdaDrop', 'nda', '点击上传保密协议 PDF');
-  }
-  function renderOneMuFile(boxId, kind, emptyText) {
-    var box = document.getElementById(boxId);
+  function renderMuOffline() {
+    var box = document.getElementById('muOfflineDrop');
     if (!box) return;
-    var name = MU_FILES[kind];
-    if (!name) {
-      box.classList.remove('has');
-      box.innerHTML = '<svg viewBox="0 0 20 20" fill="none" style="width:16px;height:16px;flex-shrink:0"><path d="M10 13V4m0 0L6 8m4-4 4 4M4 16h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + emptyText + '</span>';
-    } else {
-      box.classList.add('has');
-      box.innerHTML = '<svg viewBox="0 0 20 20" fill="none" style="width:16px;height:16px;flex-shrink:0;color:var(--brand)"><path d="M12 3H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7l-3-4Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v4h4" stroke="currentColor" stroke-width="1.5"/></svg>' +
-        '<span class="fd-name">' + name + '</span>' +
-        '<span class="fd-del" onclick="clearMuFile(\'' + kind + '\', event)">删除</span>';
-    }
+    var full = MU_OFFLINE.length >= 9;
+    box.classList.toggle('has', MU_OFFLINE.length > 0);
+    box.innerHTML = '<svg viewBox="0 0 20 20" fill="none" style="width:16px;height:16px;flex-shrink:0"><path d="M10 13V4m0 0L6 8m4-4 4 4M4 16h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span>' + (full ? '已达上限（9/9）' : '点击上传 PDF 文件（最多 9 个）') + '</span>';
+    var list = document.getElementById('muOfflineList');
+    if (!list) return;
+    list.innerHTML = MU_OFFLINE.map(function (name, i) {
+      return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0">' +
+        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>' +
+        '<span class="fd-del" onclick="clearMuOfflineFile(' + i + ', event)">删除</span>' +
+      '</div>';
+    }).join('');
   }
 
   function nextContractNo() {
@@ -2540,9 +2560,29 @@ var DEMO_ACCOUNTS = [
   }
 
   function submitManualUpload() {
+    var editNo = '', editName = '';
+    if (EDIT_NO) {
+      editNo = document.getElementById('muEditNo').value.trim();
+      editName = document.getElementById('muEditName').value.trim();
+      if (!editNo) { showToast('请输入合同编号', 'err'); return; }
+      if (!editName) { showToast('请输入合同名称', 'err'); return; }
+      if (editNo !== EDIT_NO && findContract(editNo)) { showToast('合同编号已存在', 'err'); return; }
+    }
+
     var subjName = document.getElementById('muSubject').value.trim();
     var subj = null;
     MU_SUBJECTS.forEach(function (x) { if (x.company === subjName) subj = x; });
+    if (!subj && EDIT_NO) {
+      var orig = findContract(EDIT_NO);
+      if (orig && orig.company === subjName) {
+        subj = {
+          company: orig.company, subjectName: orig.subjectName, accountName: orig.accountName,
+          accountId: orig.accountId, subjectId: orig.subjectId, contactName: orig.contactName,
+          contactPhone: orig.contactPhone, contactEmail: '', contactAddr: '',
+          bankAccount: '', bankEn: '', business: orig.business || ''
+        };
+      }
+    }
     if (!subj) { showToast('请从下拉列表中选择主体', 'err'); return; }
 
     var paContractNo = document.getElementById('muContractNo').value.trim();
@@ -2571,15 +2611,48 @@ var DEMO_ACCOUNTS = [
 
     var docsInfo = null;
     if (MU_TYPE === 'esign') {
-      var fw = document.getElementById('muFw').value.trim();
-      var nda = document.getElementById('muNda').value.trim();
-      if (!fw) { showToast('请输入授权入驻合同的合同名称 / 合同ID', 'err'); return; }
-      if (!nda) { showToast('请输入保密协议的合同名称 / 合同ID', 'err'); return; }
-      docsInfo = { type: 'esign', framework: fw, nda: nda };
+      var esignIds = document.getElementById('muEsignIds').value.trim();
+      if (!EDIT_NO && !esignIds) { showToast('请输入e签宝合同', 'err'); return; }
+      docsInfo = { type: 'esign', ids: esignIds };
     } else {
-      if (!MU_FILES.framework) { showToast('请上传授权入驻合同 PDF', 'err'); return; }
-      if (!MU_FILES.nda) { showToast('请上传保密协议 PDF', 'err'); return; }
-      docsInfo = { type: 'offline', framework: MU_FILES.framework, nda: MU_FILES.nda };
+      if (!EDIT_NO && !MU_OFFLINE.length) { showToast('请上传线下合同 PDF', 'err'); return; }
+      docsInfo = { type: 'offline', files: MU_OFFLINE.slice() };
+    }
+
+    // 编辑模式：更新原合同（合同编号 / 合同名称 / 手动上传全部字段）
+    if (EDIT_NO) {
+      var ec = findContract(EDIT_NO);
+      if (!ec) return;
+      var subjChanged = (ec.company !== subj.company);
+      ec.no = editNo;
+      ec.name = editName;
+      ec.coopType = coopType;
+      ec.coopKind = coopKind;
+      ec.crew = coopKind === '承制剧' ? collectMuCrew() : emptyCrew();
+      ec.manualDocs = docsInfo;
+      if (subjChanged) {
+        ec.company = subj.company;
+        ec.accountName = subj.accountName; ec.accountId = subj.accountId;
+        ec.subjectName = subj.subjectName; ec.subjectId = subj.subjectId;
+        ec.contactName = subj.contactName; ec.contactPhone = subj.contactPhone;
+        ec.business = subj.business || ec.business;
+        ec.partyB = pb(subj.company, subj.contactAddr, subj.contactName, subj.contactPhone, subj.contactEmail, subj.company, subj.bankAccount, subj.bankEn);
+      }
+      var info = ec.partyAInfo || {};
+      info.contractNo = paContractNo;
+      info.contact = paContact; info.phone = paPhone; info.email = paEmail;
+      info.settle = muSettle;
+      info.deposit = collectDeposit('mu');
+      info.strategy = strategy;
+      info.term = paTerm;
+      var inv = collectInvoice('mu');
+      for (var k in inv) info[k] = inv[k];
+      ec.partyAInfo = info;
+      EDIT_NO = null;
+      closeManualUpload();
+      renderList();
+      showToast('合同信息已保存', 'ok');
+      return;
     }
 
     var now = nowStr();
@@ -2700,9 +2773,111 @@ var DEMO_ACCOUNTS = [
   }
 
   // 操作列：详情 + 模板预览 + 合同下载（仅已签署）
+  // ========== 编辑合同（复用手动上传表单，回填全部字段） ==========
+  function openContractEdit(no) {
+    var c = findContract(no);
+    if (!c) return;
+    openManualUpload();
+    EDIT_NO = no;
+
+    // 头部：合同编号 / 合同名称
+    document.getElementById('muEditHead').style.display = '';
+    document.getElementById('manualTitle').textContent = '编辑合同';
+    document.getElementById('manualSubmitBtn').textContent = '保存';
+    document.getElementById('muEditNo').value = c.no;
+    document.getElementById('muEditName').value = contractTitle(c);
+
+    // 主体（仅展示，不可编辑）
+    var subjEl = document.getElementById('muSubject');
+    subjEl.value = c.company || '';
+    document.getElementById('muSubjectValue').value = c.company || '';
+    subjEl.disabled = true;
+    subjEl.style.background = '#f7f8fa';
+    subjEl.style.color = 'var(--text-3)';
+
+    // 合作类型（仅展示）/ 合同模板 / 制作团队（不支持编辑，直接隐藏）
+    var kindEl = document.getElementById('muCoopKind');
+    kindEl.value = c.coopKind || '';
+    onMuKindChange();
+    kindEl.disabled = true;
+    kindEl.style.background = '#f7f8fa';
+    kindEl.style.color = 'var(--text-3)';
+    document.getElementById('muCoopType').value = c.coopType || '';
+    renderMuCrew(c.crew);
+    document.getElementById('muCrewSection').style.display = 'none';
+
+    // 甲方信息
+    var pa = c.partyAInfo || {};
+    document.getElementById('muContractNo').value = pa.contractNo || '';
+    document.getElementById('muPaContact').value = pa.contact || '';
+    document.getElementById('muPaPhone').value = pa.phone || '';
+    document.getElementById('muPaEmail').value = pa.email || '';
+    document.getElementById('muPaTerm').value = pa.term || '';
+    document.getElementById('muSettle').value = pa.settle || '';
+    document.getElementById('muSettleCurrency').value = pa.settleCurrency || '人民币';
+
+    // 签约主体 / 发票（老数据缺字段时保留按签约主体带出的默认值）
+    initInvoiceForm('mu', pa.signer || '');
+    if (pa.paAddr) document.getElementById('muAddr').value = pa.paAddr;
+    if (pa.invoiceType) {
+      document.getElementById('muInvoiceType').value = pa.invoiceType;
+      onInvoiceTypeChange('mu');
+    }
+    if (pa.taxRate) { document.getElementById('muTaxRate').value = pa.taxRate; onTaxRateChange('mu'); }
+    if (pa.deductTax) document.getElementById('muDeductTax').value = pa.deductTax;
+    if (pa.invoiceContent) document.getElementById('muInvoiceContent').value = pa.invoiceContent;
+
+    // 保底
+    var dep = pa.deposit || {};
+    if (dep.rule) {
+      setDepositRule('mu', dep.rule);
+      if (dep.rule === 'shared') {
+        if (dep.currency === '人民币') {
+          setDepositCur('mu', 'CNY');
+          var rateSel = document.getElementById('muRate');
+          if (rateSel && dep.rateMonth) {
+            for (var i = 0; i < rateSel.options.length; i++) {
+              if (rateSel.options[i].getAttribute('data-month') === dep.rateMonth) { rateSel.selectedIndex = i; break; }
+            }
+          }
+        } else {
+          setDepositCur('mu', 'USD');
+        }
+        var amtEl = document.getElementById('muDepositAmount');
+        if (amtEl) amtEl.value = (dep.amount != null ? dep.amount : '');
+      }
+      if (dep.deduct) setDeduct('mu', dep.deduct);
+      calcDeposit('mu');
+    }
+
+    // 分成策略
+    document.getElementById('muSplit').value = pa.strategy || '';
+    document.getElementById('muSplitValue').value = pa.strategy || '';
+
+    // 文件方式（兼容旧结构 framework/nda）
+    var docs = c.manualDocs;
+    if (docs && docs.type === 'offline') {
+      setMuType('offline');
+      MU_OFFLINE = (docs.files && docs.files.length)
+        ? docs.files.slice()
+        : [docs.framework, docs.nda].filter(Boolean);
+      renderMuOffline();
+    } else {
+      setMuType('esign');
+      var ids = '';
+      if (docs) ids = docs.ids || [docs.framework, docs.nda].filter(Boolean).join(',');
+      document.getElementById('muEsignIds').value = ids;
+    }
+
+    openModal('manualModal');
+  }
+
   function renderOps(c) {
     var ops = [];
     ops.push('<span class="op-link" onclick="viewDetail(\'' + c.no + '\')">详情</span>');
+    if (c.status === 'pending' || c.status === 'done') {
+      ops.push('<span class="op-link" onclick="openContractEdit(\'' + c.no + '\')">编辑</span>');
+    }
     ops.push('<span class="op-link" onclick="openEditBusiness(\'' + c.no + '\')">编辑商务</span>');
     ops.push('<span class="op-link" onclick="openDramaModal(\'' + c.no + '\')">关联短剧</span>');
     // 已签署合同不再展示「模板预览」
